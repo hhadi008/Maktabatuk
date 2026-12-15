@@ -1,13 +1,26 @@
+# En-têtes HTTP (Cloudflare Workers Static Assets)
+# Attention : si plusieurs règles s'appliquent à un fichier, Cloudflare les cumule.
+# Une seule règle Cache-Control doit donc correspondre à chaque fichier (ou utiliser « ! Cache-Control »).
+
+# --- Sécurité : toutes les réponses ---
+# Le hash sha256 correspond au seul <script> en ligne, dans index.html.
+# Si ce script change, recalculer le hash : sinon la redirection vers la bibliothèque est bloquée.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ihm+YxD7enL9kTHdiLEnSDYvX2wO/vLHe0TbVkmDYWw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://archive.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# --- Pages : toujours revalidées ---
 /
   Cache-Control: no-cache, max-age=0, must-revalidate
 
 /index.html
   Cache-Control: no-cache, max-age=0, must-revalidate
 
-/*.js
-  Cache-Control: no-cache, max-age=0, must-revalidate
-
-/*.css
+/*.html
   Cache-Control: no-cache, max-age=0, must-revalidate
 
 /manifest.webmanifest
@@ -16,5 +29,19 @@
 /version.json
   Cache-Control: no-cache, max-age=0, must-revalidate
 
-/*.html
+# --- JS/CSS : toujours appelés avec ?v=..., donc cache long ---
+# Règle : à chaque modification d'un fichier JS/CSS, changer son ?v= partout où il est appelé.
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Le service worker n'est pas versionné : toujours revalidé.
+/sw.js
+  ! Cache-Control
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+# --- Polices (non versionnées) : 30 jours ---
+/fonts/*
+  Cache-Control: public, max-age=2592000

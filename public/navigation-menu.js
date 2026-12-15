@@ -18,7 +18,7 @@
   const studySpaces={sira:'al-mukhtasar',zad:'zad-el-maad'},space=studySpaces[choice.value];
   for(const id of ['study-nav-link','mobile-study-link']){
    const link=get(id);link.hidden=!space&&choice.value!=='shamael';
-   const href=space?'study.html?book='+choice.value:choice.value==='shamael'?get('ideas-nav-link').getAttribute('href'):null;
+   const href=space?'study?book='+choice.value:choice.value==='shamael'?get('ideas-nav-link').getAttribute('href'):null;
    const active=choice.value==='shamael'&&get('ideas-nav-link').getAttribute('aria-current')==='page';
    if(active&&link.getAttribute('aria-current')!=='page')link.setAttribute('aria-current','page');else if(!active&&link.hasAttribute('aria-current'))link.removeAttribute('aria-current');
    if(href&&link.getAttribute('href')!==href)link.setAttribute('href',href);else if(!href&&link.hasAttribute('href'))link.removeAttribute('href');

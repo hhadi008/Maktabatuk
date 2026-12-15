@@ -206,7 +206,7 @@ function renderShamaelIdeas(id){
  const index=shamaelIdeas.indexOf(idea);$('previous-idea').disabled=index===0;$('next-idea').disabled=index===shamaelIdeas.length-1;$('idea-position').textContent=ar(index+1)+' / '+ar(shamaelIdeas.length);
 }
 document.addEventListener('click',event=>{if(event.target.closest('[aria-disabled="true"]')){event.preventDefault();event.stopImmediatePropagation();}},true);
-$('book-choice').onchange=event=>{if(['waraqat','iksir','nukhbah'].includes(event.target.value)){location.href=event.target.value+'.html';return;}location.hash=event.target.value==='shamael'?'#shamael-page-'+currentShamaelPage:event.target.value==='zad'?'#zad-page-'+currentZadPage:pageHash(currentPage);};
+$('book-choice').onchange=event=>{if(['waraqat','iksir','nukhbah'].includes(event.target.value)){location.href=event.target.value;return;}location.hash=event.target.value==='shamael'?'#shamael-page-'+currentShamaelPage:event.target.value==='zad'?'#zad-page-'+currentZadPage:pageHash(currentPage);};
 function fromHash(scroll=false){
  const shamael=location.hash.match(/^#shamael-page-(\d+)$/),shamaelEvent=location.hash.match(/^#shamael-event-(\d+)$/);
  if(shamael||shamaelEvent||/^#shamael(?:-listen(?:-\d+)?|-ideas)?$/.test(location.hash)){
