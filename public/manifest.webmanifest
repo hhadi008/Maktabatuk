@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "مكتبتك",
+  "short_name": "مكتبتك",
+  "description": "مكتبتك مكتبة رقمية تضم كتبًا ومتونًا في مجالات متنوعة، للقراءة والاستماع والمدارسة، مع حفظ موضع القراءة والاستماع وتيسير المراجعة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#1c3443",
+  "icons": [
+    {
+      "src": "icons/icon-192-v70-15.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512-v70-15.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

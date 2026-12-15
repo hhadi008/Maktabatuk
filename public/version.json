@@ -1,0 +1,5 @@
+{
+  "version": "70.38",
+  "based_on_version": "70.37",
+  "changes": "Synchronize the desktop, mobile and shelf book selectors with the library catalogue and current Sira/Academy categories, including all book volumes."
+}

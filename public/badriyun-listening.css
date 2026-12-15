@@ -1,0 +1,31 @@
+
+
+
+.badriyun-listening-ready .badriyun-audio-heading-copy{min-width:0}
+.badriyun-listening-ready #badriyun-listening-range{margin:4px 0 0;color:var(--muted);font-size:12px}
+.badriyun-listening-ready .badriyun-audio-switcher{display:flex;justify-content:flex-start;gap:8px;margin:0 0 20px}
+.badriyun-listening-ready .badriyun-audio-switcher button{min-height:44px;font-size:13px}
+.badriyun-listening-ready .badriyun-audio-reading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.badriyun-listening-ready .badriyun-audio-reading p{margin:0;color:var(--muted);font-size:12px}
+.badriyun-listening-ready #badriyun-listening-menu{display:flex;flex-direction:column;gap:6px;min-height:44px;overflow-y:auto}
+.badriyun-listening-ready #badriyun-listening-menu button{min-height:44px;text-align:right;font-size:13px}
+.badriyun-listening-ready #badriyun-listening-menu button[aria-current]{background:#e9f0e9;font-weight:600}
+.badriyun-listening-mode #main>.eyebrow,.badriyun-listening-mode #book-title,.badriyun-listening-mode #book-author,.badriyun-listening-mode #book-subtitle{display:none!important}
+.badriyun-listening-mode .reader>:not(#chapter-audio):not(#badriyun-recording-navigation){display:none!important}
+.badriyun-listening-mode #reader-chapters-panel,.badriyun-listening-mode #reader-page-list,.badriyun-listening-mode #shelf-search-tabs,.badriyun-listening-mode #shelf-search-panel{display:none!important}
+.badriyun-listening-mode #badriyun-listening-heading{margin:0 0 28px;font:700 36px/1.6 "Noto Naskh Arabic",serif;text-align:right}
+.badriyun-listening-mode .reader{margin-top:0}
+.badriyun-listening-mode #chapter-audio{padding:26px;border-radius:18px;background:#fffefb;border:1px solid var(--line)}
+.badriyun-listening-mode #chapter-audio>summary{display:none}
+.badriyun-listening-mode .chapter-audio-content{padding-top:0}
+.badriyun-listening-mode #chapter-audio-player{margin:16px 0}
+.badriyun-listening-mode #badriyun-recording-navigation{display:grid;gap:18px;margin-top:18px}
+.badriyun-listening-mode .badriyun-listening-panel{padding:26px;background:#fffefb;border:1px solid var(--line);border-radius:18px}
+.badriyun-listening-mode .badriyun-listening-panel label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.badriyun-listening-mode #badriyun-recording-choice{display:block;width:100%;min-height:44px}
+.badriyun-listening-mode .badriyun-recording-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.badriyun-listening-mode #badriyun-recording-counter{font-size:14px;color:var(--muted);white-space:nowrap}
+@media(max-width:600px){.badriyun-listening-mode #chapter-audio,.badriyun-listening-mode .badriyun-listening-panel{padding:18px}.badriyun-listening-mode #badriyun-listening-heading{font-size:30px}.badriyun-listening-ready .badriyun-audio-switcher button,.badriyun-listening-mode .badriyun-recording-pagination button{font-size:12px;padding:9px 10px}.badriyun-listening-ready .badriyun-audio-reading{align-items:flex-start;flex-direction:column}.badriyun-listening-mode .chapter-audio-heading{gap:12px}}
+
+.badriyun-listening-ready .badriyun-audio-switcher button,.badriyun-listening-ready .chapter-audio-tools button{background:#f3efe3;border-color:#e1d8c5;font:12px/1.8 "Noto Sans Arabic",Tahoma,sans-serif;padding:9px 14px;border-radius:9px}
+.badriyun-listening-mode .badriyun-listening-panel{padding:14px}.badriyun-listening-mode .badriyun-recording-choice-row{display:flex;align-items:center;gap:12px}.badriyun-listening-mode #badriyun-recording-choice{min-width:0;flex:1}.badriyun-listening-mode .badriyun-recording-pagination{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.badriyun-listening-mode .badriyun-recording-pagination button:not(:disabled){background:#284c40;border-color:#284c40;color:#fffefb}

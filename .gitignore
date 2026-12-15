@@ -1,0 +1,7 @@
+# Contenus volumineux : conservés hors Git, à copier dans public/ avant un déploiement
+public/pages/
+public/audio/
+public/books/
+public/search/
+.wrangler/
+node_modules/
