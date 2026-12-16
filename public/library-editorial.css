@@ -20,7 +20,7 @@ body[data-page="catalogue"] .library-book-card{padding:22px;background:#fffefb;b
 body[data-page="catalogue"] .library-cover-scene{display:flex;align-items:center;justify-content:center;min-height:158px;padding:8px 0 20px}
 body[data-page="catalogue"] .library-cover{position:relative;display:flex;align-items:center;justify-content:center;width:94px;min-height:132px;padding:18px 10px;background:#264b40;color:#f5efdb;border-radius:2px 7px 7px 2px;text-align:center;font-family:"Noto Naskh Arabic",serif;font-weight:700;font-size:18px;line-height:1.65;box-shadow:5px 7px 10px #203c351a,inset 5px 0 #ffffff15}
 body[data-page="catalogue"] .library-cover::after{content:"";position:absolute;inset:9px;border:1px solid #e8d49d55;pointer-events:none}
-body[data-page="catalogue"] .library-cover[data-cover="zad"]{background:#34434d}
+body[data-page="catalogue"] .library-cover:is([data-cover="zad"],[data-cover="zad2"]){background:#34434d}
 body[data-page="catalogue"] .library-cover[data-cover="shamael"]{background:#8b7050}
 body[data-page="catalogue"] .library-book-copy{flex:1;min-width:0}
 body[data-page="catalogue"] .library-book-card :is(h3,h4){font-family:"Noto Naskh Arabic",serif;font-size:25px;line-height:1.6;font-weight:700;color:var(--ink);min-height:80px;margin:0 0 8px;overflow-wrap:anywhere}
