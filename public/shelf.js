@@ -4,14 +4,14 @@
  const book=(window.shelfBooks||[]).find(b=>b.id===new URLSearchParams(location.search).get('book'));
  if(!book){get('book-error').hidden=false;document.querySelector('.reader').hidden=true;return;}
  const category=['risala','mutammima'].includes(book.id)?'academy':'sira',categoryTitle=category==='academy'?'مقررات أكاديمية الباجي':'السيرة النبوية';
- for(const link of document.querySelectorAll('a[href="library.html#sira"]')){link.href='library.html#'+category;if(!link.classList.contains('brand'))link.textContent=link.closest('footer')?'العودة إلى '+categoryTitle:categoryTitle;}
+ for(const link of document.querySelectorAll('a[href="library#sira"]')){link.href='library#'+category;if(!link.classList.contains('brand'))link.textContent=link.closest('footer')?'العودة إلى '+categoryTitle:categoryTitle;}
  document.querySelector('.eyebrow').textContent=categoryTitle;
  if(book.pdf){const pdfLink=document.createElement('a');pdfLink.href=book.pdf;pdfLink.target='_blank';pdfLink.rel='noopener';pdfLink.textContent='فتح ملف PDF ↗';document.querySelector('.toolbar').append(pdfLink);}
  document.title=book.title+' | مكتبتك';get('book-title').textContent=book.title;get('book-author').textContent=book.author;get('book-subtitle').textContent=book.subtitle;get('menu-author').textContent=book.author;
- const otherBooks=[['sira','المختصر من صحيح السيرة','index.html#book-page-5'],['zad','زاد المعاد','index.html#zad-page-5'],['shamael','شرح الشمائل المحمدية','index.html#shamael-page-1'],['iksir','الإكسير','iksir.html'],['waraqat','متن الورقات','waraqat.html'],['nukhbah','نخبة الفكر في مصطلح أهل الأثر','nukhbah.html']];
+ const otherBooks=[['sira','المختصر من صحيح السيرة','./#book-page-5'],['zad','زاد المعاد','./#zad-page-5'],['shamael','شرح الشمائل المحمدية','./#shamael-page-1'],['iksir','الإكسير','iksir'],['waraqat','متن الورقات','waraqat'],['nukhbah','نخبة الفكر في مصطلح أهل الأثر','nukhbah']];
  const bookRoutes=new Map(otherBooks.map(([id,title,url])=>[id,url]));
  for(const [id,title] of otherBooks)get('reader-book-choice').append(new Option(title,id));
- for(const item of window.shelfBooks){get('reader-book-choice').append(new Option(item.title,item.id));bookRoutes.set(item.id,'shelf.html?book='+encodeURIComponent(item.id));}
+ for(const item of window.shelfBooks){get('reader-book-choice').append(new Option(item.title,item.id));bookRoutes.set(item.id,'shelf?book='+encodeURIComponent(item.id));}
  get('reader-book-choice').value=book.id;get('reader-book-choice').onchange=()=>{location.href=bookRoutes.get(get('reader-book-choice').value);};
  const mobileMenu=matchMedia('(max-width:760px)');let menuOpen=false;
  function setMenu(open){menuOpen=open&&mobileMenu.matches;get('reader-menu').classList.toggle('is-open',menuOpen);get('menu-shade').hidden=!menuOpen;get('menu-toggle').setAttribute('aria-expanded',String(menuOpen));document.body.classList.toggle('menu-open',menuOpen);if(menuOpen)get('menu-close').focus();}

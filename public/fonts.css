@@ -3,28 +3,28 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(fonts/arabic-1.ttf) format('truetype');
+  src: url(fonts/arabic-1.woff2) format('woff2'), url(fonts/arabic-1.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(fonts/arabic-2.ttf) format('truetype');
+  src: url(fonts/arabic-2.woff2) format('woff2'), url(fonts/arabic-2.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(fonts/arabic-3.ttf) format('truetype');
+  src: url(fonts/arabic-3.woff2) format('woff2'), url(fonts/arabic-3.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Naskh Arabic';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(fonts/arabic-4.ttf) format('truetype');
+  src: url(fonts/arabic-4.woff2) format('woff2'), url(fonts/arabic-4.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Sans Arabic';
@@ -32,7 +32,7 @@
   font-weight: 400;
   font-stretch: normal;
   font-display: swap;
-  src: url(fonts/arabic-5.ttf) format('truetype');
+  src: url(fonts/arabic-5.woff2) format('woff2'), url(fonts/arabic-5.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Sans Arabic';
@@ -40,7 +40,7 @@
   font-weight: 500;
   font-stretch: normal;
   font-display: swap;
-  src: url(fonts/arabic-6.ttf) format('truetype');
+  src: url(fonts/arabic-6.woff2) format('woff2'), url(fonts/arabic-6.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Sans Arabic';
@@ -48,7 +48,7 @@
   font-weight: 600;
   font-stretch: normal;
   font-display: swap;
-  src: url(fonts/arabic-7.ttf) format('truetype');
+  src: url(fonts/arabic-7.woff2) format('woff2'), url(fonts/arabic-7.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Noto Sans Arabic';
@@ -56,5 +56,5 @@
   font-weight: 700;
   font-stretch: normal;
   font-display: swap;
-  src: url(fonts/arabic-8.ttf) format('truetype');
+  src: url(fonts/arabic-8.woff2) format('woff2'), url(fonts/arabic-8.ttf) format('truetype');
 }
