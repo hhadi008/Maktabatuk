@@ -30,3 +30,5 @@
 
 .badriyun-listening-ready .badriyun-audio-switcher button,.badriyun-listening-ready .chapter-audio-tools button{background:#f3efe3;border-color:#e1d8c5;font:12px/1.8 "Noto Sans Arabic",Tahoma,sans-serif;padding:9px 14px;border-radius:9px}
 .badriyun-listening-mode .badriyun-listening-panel{padding:14px}.badriyun-listening-mode .badriyun-recording-choice-row{display:flex;align-items:center;gap:12px}.badriyun-listening-mode #badriyun-recording-choice{min-width:0;flex:1}.badriyun-listening-mode .badriyun-recording-pagination{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.badriyun-listening-mode .badriyun-recording-pagination button:not(:disabled){background:#284c40;border-color:#284c40;color:#fffefb}
+.badriyun-listening-mode p#chapter-audio-title{margin:0;font-size:24px;font-weight:700}
+.badriyun-listening-mode p#chapter-audio-title+#badriyun-listening-range{margin-bottom:20px}

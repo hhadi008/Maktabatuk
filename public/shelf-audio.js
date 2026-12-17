@@ -2,6 +2,8 @@
 (()=>{
  const reader=window.shelfReader,chapters=window.shelfChapterNavigation,data=window.shelfAudioBooks?.[reader?.book.id];
  if(!reader||!chapters||!data?.tracks?.length)return;
+ // Books whose listening page (badriyun-listening.js) handles the listen addresses itself.
+ const listeningPage=['badriyun','zad2'].includes(reader.book.id);
  const ar=n=>Number(n).toLocaleString('ar-u-nu-arab'),tracks=data.tracks,unit=reader.book.chapterKind==='wird'?'الورد':'الباب';
  const box=document.createElement('details');box.id='chapter-audio';box.className='chapter-audio';
  box.innerHTML='<summary>الاستماع · '+(data.reader?'قراءة '+data.reader:reader.book.chapterKind==='wird'?'قراءة الكتاب':'قراءة المتن')+'</summary><div class="chapter-audio-content">'+(reader.book.studySlug?'<div class="chapter-audio-heading"><h2 id="chapter-audio-title"></h2><a id="chapter-audio-study" class="shelf-study-link" target="_blank" rel="noopener noreferrer" hidden></a></div>':'<p id="chapter-audio-title"></p>')+'<p id="chapter-audio-coverage" class="chapter-audio-coverage" hidden></p><audio id="chapter-audio-player" controls preload="none"></audio><div class="chapter-audio-tools"><button type="button" id="chapter-audio-back" disabled>−١٠ ثوانٍ</button><label>السرعة <select id="chapter-audio-speed"><option value="0.5">٠٫٥×</option><option value="0.75">٠٫٧٥×</option><option value="1" selected>١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="1.75">١٫٧٥×</option><option value="2">٢×</option></select></label><button type="button" id="chapter-audio-forward" disabled>+١٠ ثوانٍ</button></div><div class="chapter-audio-tools"><button type="button" id="chapter-audio-previous">'+unit+' السابق</button><button type="button" id="chapter-audio-read" disabled>قراءة هذا '+unit+'</button><button type="button" id="chapter-audio-next">'+unit+' التالي</button></div><p id="chapter-audio-status" role="status" aria-live="polite"></p><button type="button" id="chapter-audio-retry" hidden>إعادة تحميل التسجيل</button><a class="chapter-audio-source" href="'+data.sourceUrl+'" target="_blank" rel="noopener">مصدر التسجيل ↗</a></div>';
@@ -27,7 +29,7 @@
    if(available){study.href='https://mudarasat-kutub.vercel.app/#/'+encodeURIComponent(reader.book.studySlug)+'/summaries/section-'+String(section.number).padStart(2,'0');study.textContent='مدارسة '+section.title+' ↖';study.setAttribute('aria-label','مدارسة '+section.title);}
    else{study.removeAttribute('href');study.removeAttribute('aria-label');}
   }
-  if(reader.book.id==='badriyun')window.dispatchEvent(new CustomEvent('shelf:audio',{detail:{book:reader.book.id,track}}));
+  if(listeningPage)window.dispatchEvent(new CustomEvent('shelf:audio',{detail:{book:reader.book.id,track}}));
  }
  audio.addEventListener('loadedmetadata',()=>{ready=true;controls();applyRate();if(Number.isFinite(saved.time)&&saved.time>0&&saved.time<audio.duration-1)audio.currentTime=saved.time;status.textContent='';});
  for(const event of ['loadeddata','canplay','play','playing'])audio.addEventListener(event,applyRate);
@@ -47,7 +49,7 @@
  let initial=hashTrack();const listening=!!initial||location.hash==='#listen'||new URLSearchParams(location.search).get('listen')==='1';
  if(listening&&!initial)try{const id=localStorage.getItem('maktabatuk.shelf-audio.'+reader.book.id+'.selected');if(id!==null)initial=tracks.find(t=>t.id===Number(id));}catch{}
  box.addEventListener('toggle',()=>{if(box.open&&!active){const track=initial||currentTrack()||(listening?tracks[0]:null);if(track)choose(track);else status.textContent='لا يتوفر تسجيل لهذا '+unit+' حاليًا.';initial=null;}});
- if(reader.book.id==='badriyun')window.shelfAudioController={tracks,choose,active:()=>active};
- if(reader.book.id!=='badriyun')window.addEventListener('hashchange',()=>{const track=hashTrack();if(track){box.open=true;choose(track);box.scrollIntoView({block:'start'});}});
+ if(listeningPage)window.shelfAudioController={tracks,choose,active:()=>active};
+ if(!listeningPage)window.addEventListener('hashchange',()=>{const track=hashTrack();if(track){box.open=true;choose(track);box.scrollIntoView({block:'start'});}});
  if(listening)box.open=true;
 })();
