@@ -42,9 +42,12 @@
  const listen=document.createElement('button');listen.type='button';listen.className='chapter-listen';listen.textContent='استماع لهذا '+unit;listen.onclick=()=>{box.open=true;choose(currentTrack());box.scrollIntoView({block:'start',behavior:'smooth'});};document.querySelector('.toolbar').prepend(listen);
  function sync(){listen.disabled=!currentTrack();}window.addEventListener('shelf:page',sync);sync();
  window.addEventListener('shelf:chapter',()=>{if(box.open)choose(currentTrack());});
- let initial=null;const listening=new URLSearchParams(location.search).get('listen')==='1';
- if(listening)try{const id=localStorage.getItem('maktabatuk.shelf-audio.'+reader.book.id+'.selected');if(id!==null)initial=tracks.find(t=>t.id===Number(id));}catch{}
+ // Direct links: shelf?book=ID#listen-N opens the recording N, #listen opens the last one listened to.
+ const hashTrack=()=>{const m=location.hash.match(/^#listen-(\d+)$/);return m?tracks.find(t=>t.id===Number(m[1]))||null:null;};
+ let initial=hashTrack();const listening=!!initial||location.hash==='#listen'||new URLSearchParams(location.search).get('listen')==='1';
+ if(listening&&!initial)try{const id=localStorage.getItem('maktabatuk.shelf-audio.'+reader.book.id+'.selected');if(id!==null)initial=tracks.find(t=>t.id===Number(id));}catch{}
  box.addEventListener('toggle',()=>{if(box.open&&!active){const track=initial||currentTrack()||(listening?tracks[0]:null);if(track)choose(track);else status.textContent='لا يتوفر تسجيل لهذا '+unit+' حاليًا.';initial=null;}});
  if(reader.book.id==='badriyun')window.shelfAudioController={tracks,choose,active:()=>active};
+ if(reader.book.id!=='badriyun')window.addEventListener('hashchange',()=>{const track=hashTrack();if(track){box.open=true;choose(track);box.scrollIntoView({block:'start'});}});
  if(listening)box.open=true;
 })();
