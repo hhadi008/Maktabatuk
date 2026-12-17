@@ -49,7 +49,7 @@
   const image=get('page-image');get('page-frame').style.aspectRatio=crop.width+'/'+crop.height;image.style.width=(crop.atlasWidth/crop.width*100)+'%';image.style.transform='translateY(-'+(crop.top/crop.atlasHeight*100)+'%)';image.alt=book.title+' — '+volume.title+' — الصفحة '+ar(page);
   image.onload=()=>{get('status').textContent='';};image.onerror=()=>{get('status').textContent='';get('image-error').hidden=false;};
   image.src=data.image;if(image.complete&&image.naturalWidth)get('status').textContent='';get('page-scroll').scrollTop=0;get('page-scroll').scrollLeft=0;
-  const url=new URL(location.href);url.searchParams.set('volume',volume.id);if(book.layoutVersion)url.searchParams.set('layout',book.layoutVersion);if(!(firstRender&&/^#listen(?:-\d+)?$/.test(location.hash)))url.hash='page-'+page;firstRender=false;history.replaceState(null,'',url);save();syncPageList();window.dispatchEvent(new CustomEvent('shelf:page',{detail:{book:book.id,volume:volume.id,page}}));
+  const url=new URL(location.href);if(book.volumes.length>1)url.searchParams.set('volume',volume.id);else url.searchParams.delete('volume');if(book.layoutVersion)url.searchParams.set('layout',book.layoutVersion);if(!(firstRender&&/^#listen(?:-\d+)?$/.test(location.hash)))url.hash='page-'+page;firstRender=false;history.replaceState(null,'',url);save();syncPageList();window.dispatchEvent(new CustomEvent('shelf:page',{detail:{book:book.id,volume:volume.id,page}}));
  }
  function go(value){page=Number(value);render();get('page-scroll').scrollIntoView({block:'start'});}
  for(const id of ['page-select-top','page-select-bottom'])get(id).onchange=()=>go(get(id).value);
