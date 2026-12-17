@@ -21,10 +21,14 @@
  const choice=get('badriyun-recording-choice'),counter=get('badriyun-recording-counter'),pagePrevious=get('badriyun-recording-previous'),pageNext=get('badriyun-recording-next');
  const menu=document.createElement('nav');menu.id='badriyun-listening-menu';menu.hidden=true;menu.setAttribute('aria-label','التسجيلات الصوتية المتاحة');
  const menuItems=new Map();
- // Each recording has its own address: shelf?book=badriyun#listen-N (like ./#zad-listen-N for زاد المعاد).
- const hashFor=track=>'#listen-'+track.id,trackFromHash=()=>{const m=location.hash.match(/^#listen-(\d+)$/);return m?tracks.find(track=>track.id===Number(m[1]))||null:null;};
- const listenRequested=()=>/^#listen(?:-\d+)?$/.test(location.hash)||new URLSearchParams(location.search).get('listen')==='1';
- function writeUrl(hash,push){const url=new URL(location.href);url.searchParams.delete('listen');url.hash=hash;if(url.href!==location.href)history[push?'pushState':'replaceState'](null,'',url);}
+ // Each recording has its own short address, /#badriyun-listen-N, like /#zad-listen-N for زاد المعاد.
+ // The home page sends it here (shelf?book=badriyun#listen-N); the address bar then shows the short form again.
+ // The site root and shelf share one folder, so relative media paths resolve the same at either address.
+ const hashFor=track=>'#badriyun-listen-'+track.id,listenUrl=track=>new URL('./'+(track?hashFor(track):'#badriyun-listen'),location.href).href;
+ const readingUrl=()=>new URL('shelf?book=badriyun#page-'+reader.current().page,location.href).href;
+ const trackFromHash=()=>{const m=location.hash.match(/^#(?:badriyun-)?listen-(\d+)$/);return m?tracks.find(track=>track.id===Number(m[1]))||null:null;};
+ const listenRequested=()=>/^#(?:badriyun-)?listen(?:-\d+)?$/.test(location.hash)||new URLSearchParams(location.search).get('listen')==='1';
+ function writeUrl(href,push){if(href!==location.href)history[push?'pushState':'replaceState'](null,'',href);}
  for(const track of tracks){
   const option=document.createElement('option');option.value=String(track.id);option.textContent=track.title;choice.append(option);
   const link=document.createElement('a');link.href=hashFor(track);link.textContent=track.title;menu.append(link);menuItems.set(track,link);
@@ -38,7 +42,7 @@
   mode=!!value;document.body.classList.toggle('badriyun-listening-mode',mode);heading.hidden=!mode;panels.hidden=!mode;menu.hidden=!mode;
   document.title=(mode?'الاستماع | ':'')+reader.book.title+' | مكتبتك';
   if(mode){const wasOpen=box.open;box.open=true;if(wasOpen&&!initial&&!controller.active())controller.choose(fallbackTrack());}
-  if(updateUrl){const track=controller.active();writeUrl(mode?(track?hashFor(track):'#listen'):'#page-'+reader.current().page,true);}
+  if(updateUrl){const track=controller.active();writeUrl(mode?listenUrl(track):readingUrl(),true);}
  }
  const originalRead=read.onclick;read.onclick=function(event){setMode(false);if(originalRead)originalRead.call(this,event);};
  if(listen){const originalListen=listen.onclick;listen.textContent='الاستماع';listen.onclick=function(event){setMode(true);if(originalListen)originalListen.call(this,event);};}
@@ -52,10 +56,10 @@
  const move=delta=>{const track=tracks[tracks.indexOf(controller.active())+delta];if(track)controller.choose(track);};pagePrevious.onclick=()=>move(-1);pageNext.onclick=()=>move(1);choice.onchange=()=>{const track=tracks.find(track=>String(track.id)===choice.value);if(track)controller.choose(track);};
  box.addEventListener('toggle',()=>{if(!mode)return;if(!box.open){box.open=true;return;}if(!controller.active())controller.choose(fallbackTrack());});
  box.querySelector('summary').addEventListener('click',event=>{if(mode)event.preventDefault();});
- window.addEventListener('shelf:audio',event=>{if(event.detail?.book!=='badriyun')return;const track=event.detail.track;renderTrack(track);if(mode&&track&&location.hash!==hashFor(track))writeUrl(hashFor(track),/^#listen-\d+$/.test(location.hash));});
+ window.addEventListener('shelf:audio',event=>{if(event.detail?.book!=='badriyun')return;const track=event.detail.track;renderTrack(track);if(mode&&track){const current=trackFromHash();writeUrl(listenUrl(track),!!current&&current!==track);}});
  window.addEventListener('shelf:page',()=>{if(listen)listen.disabled=false;if(mode)document.title='الاستماع | '+reader.book.title+' | مكتبتك';});
  function route(){const listening=listenRequested();if(listening!==mode)setMode(listening,false);const track=trackFromHash();if(listening&&track)controller.choose(track);}
  window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
  document.body.classList.add('badriyun-listening-ready');if(listen)listen.disabled=false;renderTrack(controller.active());setMode(listenRequested(),false,true);
- if(mode&&controller.active())writeUrl(hashFor(controller.active()),false);
+ if(mode&&controller.active())writeUrl(listenUrl(controller.active()),false);
 })();
