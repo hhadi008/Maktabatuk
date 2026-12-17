@@ -6,7 +6,7 @@
 # Le hash sha256 correspond au seul <script> en ligne, dans index.html.
 # Si ce script change, recalculer le hash : sinon la redirection vers la bibliothèque est bloquée.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ihm+YxD7enL9kTHdiLEnSDYvX2wO/vLHe0TbVkmDYWw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://archive.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-dpRgUh9GjiYY8373poJZ/MiSjpi/dDP1kRUHmTITmDs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://archive.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
