@@ -29,7 +29,7 @@
  for(const v of book.volumes){const option=document.createElement('option');option.value=v.id;option.textContent=v.title;get('volume').append(option);}
  get('volume-label').hidden=book.volumes.length===1;
  if(book.volumeLabel)get('volume-label').firstChild.textContent=book.volumeLabel+' ';
- let listVolume=null;
+ let listVolume=null,firstRender=true;
  function syncPageList(){
   const list=get('reader-page-list');
   if(listVolume!==volume.id){const fragment=document.createDocumentFragment(),options=document.createDocumentFragment();for(let number=1;number<=volume.count;number++){const link=document.createElement('a');link.href='#page-'+number;link.dataset.page=number;link.textContent='الصفحة '+ar(number);fragment.append(link);options.append(new Option('الصفحة '+ar(number),String(number)));}list.replaceChildren(fragment);get('page-select-top').replaceChildren(options.cloneNode(true));get('page-select-bottom').replaceChildren(options);listVolume=volume.id;}
@@ -49,7 +49,7 @@
   const image=get('page-image');get('page-frame').style.aspectRatio=crop.width+'/'+crop.height;image.style.width=(crop.atlasWidth/crop.width*100)+'%';image.style.transform='translateY(-'+(crop.top/crop.atlasHeight*100)+'%)';image.alt=book.title+' — '+volume.title+' — الصفحة '+ar(page);
   image.onload=()=>{get('status').textContent='';};image.onerror=()=>{get('status').textContent='';get('image-error').hidden=false;};
   image.src=data.image;if(image.complete&&image.naturalWidth)get('status').textContent='';get('page-scroll').scrollTop=0;get('page-scroll').scrollLeft=0;
-  const url=new URL(location.href);url.searchParams.set('volume',volume.id);if(book.layoutVersion)url.searchParams.set('layout',book.layoutVersion);url.hash='page-'+page;history.replaceState(null,'',url);save();syncPageList();window.dispatchEvent(new CustomEvent('shelf:page',{detail:{book:book.id,volume:volume.id,page}}));
+  const url=new URL(location.href);url.searchParams.set('volume',volume.id);if(book.layoutVersion)url.searchParams.set('layout',book.layoutVersion);if(!(firstRender&&/^#listen(?:-\d+)?$/.test(location.hash)))url.hash='page-'+page;firstRender=false;history.replaceState(null,'',url);save();syncPageList();window.dispatchEvent(new CustomEvent('shelf:page',{detail:{book:book.id,volume:volume.id,page}}));
  }
  function go(value){page=Number(value);render();get('page-scroll').scrollIntoView({block:'start'});}
  for(const id of ['page-select-top','page-select-bottom'])get(id).onchange=()=>go(get(id).value);
