@@ -2,45 +2,6 @@
 (()=>{
  const get=id=>document.getElementById(id),ar=n=>Number(n).toLocaleString('ar-u-nu-arab');
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
- if(document.body.dataset.page==='catalogue'){
-  const {categories,academySections,books}=window.maktabatukCatalogue;
-  function actionIcon(kind){
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-   const paths={read:['M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z','M12 6v14'],listen:['M4 13v-2a8 8 0 0 1 16 0v2','M4 12H2v7h5v-7H4Z','M20 12h2v7h-5v-7h3Z'],study:['M15 4H5v17h14v-8','M8 8h4M8 12h2M8 16h3','m12 13 7-9 3 3-8 8-3 1 1-3Z']};
-   for(const d of paths[kind]){const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path);}return svg;
-  }
-  function action(href,label,kind){const link=document.createElement('a');link.href=href;link.append(actionIcon(kind));const text=document.createElement('span');text.textContent=label;link.append(text);return link;}
-  function render(){
-   const hash=location.hash.slice(1),category=hash==='mutun'?'academy':Object.prototype.hasOwnProperty.call(categories,hash)?hash:'sira',items=books.filter(book=>book.category===category);
-   if(hash==='mutun')history.replaceState(null,'',location.pathname+location.search+'#academy');
-   document.title='مكتبتك | مكتبة للقراءة والاستماع';get('category-title').textContent=categories[category];get('category-count').textContent=items.length===1?'عنوان واحد':items.length?ar(items.length)+' عناوين':'';
-   document.querySelectorAll('[data-category]').forEach(link=>{if(link.dataset.category===category)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-   const fragment=document.createDocumentFragment(),academy=document.createDocumentFragment(),grids=new Map();
-   if(category==='academy')for(const section of academySections){
-    const group=document.createElement('section');group.className='academy-section';group.setAttribute('aria-labelledby','academy-'+section.id);
-    const heading=document.createElement('h3');heading.id='academy-'+section.id;heading.textContent=section.title;
-    const grid=document.createElement('div');grid.className='library-grid';group.append(heading,grid);academy.append(group);
-    for(const cover of section.covers)grids.set(cover,grid);
-   }
-   const ordered=category==='academy'?academySections.flatMap(section=>section.covers.map(cover=>items.find(book=>book.cover===cover))):items;
-   for(const book of ordered){
-    const card=document.createElement('article');card.className='library-book-card';card.setAttribute('aria-label',book.title+' — '+book.author);
-    const scene=document.createElement('div');scene.className='library-cover-scene';scene.setAttribute('aria-hidden','true');const cover=document.createElement('div');cover.className='library-cover';cover.dataset.cover=book.cover;cover.textContent=book.coverTitle;if(book.edition){const edition=document.createElement('small');edition.className='library-cover-volume';edition.textContent=book.edition;cover.append(edition);}scene.append(cover);card.append(scene);
-    const copy=document.createElement('div');copy.className='library-book-copy';{const heading=document.createElement(category==='academy'?'h4':'h3');heading.className='library-card-author';heading.textContent=book.author.split(' · ')[0];copy.append(heading);}
-    const description=book.cover==='hisham'?'':book.subtitle||book.author.split(' · ').slice(1).join(' · ')||(book.cover==='zad'?'في هدي خير العباد':'');
-    if(description){const subtitle=document.createElement('p');subtitle.className='library-book-subtitle';subtitle.textContent=description;copy.append(subtitle);}
-    if(copy.children.length)card.append(copy);
-    const links=document.createElement('div');links.className='library-book-links';
-    links.append(action(book.read,'القراءة','read'));
-    if(book.listen)links.append(action(book.listen,'الاستماع','listen'));
-    if(book.study){const study=action(book.study,'المدارسة','study');study.className='library-study-link';study.setAttribute('aria-label','مدارسة '+book.title);links.append(study);}
-    links.classList.toggle('library-book-links--three',links.children.length===3);links.classList.toggle('library-book-links--one',links.children.length===1);
-    card.append(links);(category==='academy'?grids.get(book.cover):fragment).append(card);
-   }
-   get('library-books').replaceChildren(fragment);get('library-books').hidden=category==='academy';get('academy-sections').replaceChildren(academy);get('academy-sections').hidden=category!=='academy';get('library-empty').hidden=items.length>0;
-  }
-  window.addEventListener('hashchange',render);render();return;
- }
  if(!['waraqat','iksir','nukhbah'].includes(document.body.dataset.page))return;
  const book=document.body.dataset.page==='iksir'?iksirBook:document.body.dataset.page==='nukhbah'?nukhbahBook:waraqatBook;
  const audio=get('matn-audio'),speed=get('matn-speed'),details=get('matn-listening'),status=get('matn-audio-status');

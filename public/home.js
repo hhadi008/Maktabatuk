@@ -1,0 +1,72 @@
+'use strict';
+// Shared by the Today page and the library: icons, covers, reading positions, listening link.
+(()=>{
+ const ar=n=>Number(n).toLocaleString('ar-u-nu-arab',{useGrouping:false});
+ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const paths={
+  read:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/><path d="M12 6v14"/>',
+  listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 13H3v6h4v-6H4Z"/><path d="M20 13h1v6h-4v-6h3Z"/>',
+  study:'<path d="M15 4H5v17h14v-8"/><path d="M8 9h4M8 13h2M8 17h7"/><path d="m12 13 7-9 3 3-8 8-3 1 1-3Z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
+  out:'<path d="M10 5H5v14h14v-5"/><path d="M14 4h6v6"/><path d="m20 4-9 9"/>',
+  next:'<path d="m15 5-7 7 7 7"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+ };
+ const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+paths[name]+'</svg>';
+ // Each cover has one of five drawings; its colours are in home.css.
+ const drawings={
+  arch:'M8 70a42 42 0 0 1 84 0H72a22 22 0 0 0-44 0z',star:'M26 11h48v48H26zM50 1l34 34-34 34-34-34z',columns:'M8 70V42h18v28zM30 70V26h18v44zM52 70V8h18v62zM74 70V32h18v38z',
+  moon:'M66 6a32 32 0 1 0 0 58 27 27 0 1 1 0-58z',book:'M6 18c15-7 28-5 41 4v46C34 59 21 57 6 63zM94 18c-15-7-28-5-41 4v46c13-9 26-11 41-5z'
+ };
+ const drawingOf={zad:'arch',zad2:'arch',badriyun:'star',sira:'book',shamael:'moon',hisham:'columns',rawd:'arch',tabaqat:'columns','tabaqat-women':'columns',bukhari:'book',iksir:'star',madarij:'columns',taqrib:'book',risala:'moon',nukhbah:'star',waraqat:'arch',mutammima:'columns'};
+ const drawing=(name,cls)=>'<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 100 70"><path d="'+drawings[name]+'"/></svg>';
+ const cover=(id,title,extra='')=>'<span class="cover" data-book="'+escape(id)+'">'+(title?'<span class="cover-title">'+escape(title)+'</span>':'')+drawing(drawingOf[id]||'star','cover-drawing')+extra+'</span>';
+
+ const {navigation,books}=window.maktabatukCatalogue,wirds=window.maktabatukWirds;
+ const saved=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+ const pageNumber=value=>Number.isInteger(value)&&value>0?value:null;
+
+ // Positions the readers saved before the reading log existed. They carry no date.
+ function earlier(){
+  const found={},add=(key,page)=>{if(pageNumber(page))found[key]={page,at:0};};
+  for(const [key,prefix] of [['sira','modarassat-sira.reading.sira.wird-'],['zad','modarassat-sira.reading.zad-ordered-63.wird-']])
+   for(let track=1;track<=23;track++)add(key,saved(prefix+track));
+  add('shamael',saved('modarassat-sira.shamael.page'));
+  for(const key of ['waraqat','iksir','nukhbah'])add(key,saved('modarassat-sira.'+key+'.page'));
+  for(const entry of navigation){
+   const url=new URL(entry.read,location.origin),id=url.searchParams.get('book');if(!id)continue;
+   const volume=url.searchParams.get('volume'),position=saved('modarassat-sira.shelf.'+id+'.reading'+(volume?'.volume.'+volume:''));
+   if(position)add(entry.key,position.page);
+  }
+  return found;
+ }
+ function readHref(entry,page){
+  if(!page)return entry.read;
+  if(['sira','zad','shamael'].includes(entry.key))return './#'+(entry.key==='sira'?'book':entry.key)+'-page-'+page;
+  const [address]=entry.read.split('#');
+  // Without its layout number, the reader takes a page of سيرة ابن هشام for one of the old numbering.
+  return address+(entry.cover==='hisham'?'&layout=3':'')+'#page-'+page;
+ }
+ // Every started book, the most recent first.
+ function started(){
+  const log=window.maktabatukReadingLog.all(),positions={...earlier()};
+  for(const [key,value] of Object.entries(log))if(value&&typeof value==='object')positions[key]={...positions[key],...value};
+  return navigation.filter(entry=>positions[entry.key]).map(entry=>{
+   const position=positions[entry.key],plan=wirds[entry.key],listening=(position.listenAt||0)>(position.at||0);
+   let page=pageNumber(position.page),wird=null;
+   if(plan){
+    if(listening)wird=plan.wirds.find(item=>item.track===position.track);
+    wird=wird||plan.wirds.find(item=>page>=item.start&&page<=item.end)||plan.wirds[0];
+    if(!page||page<wird.start||page>wird.end)page=wird.start;
+   }
+   const book=books.find(item=>item.read===entry.read)||books.find(item=>item.cover===entry.cover);
+   return {key:entry.key,cover:entry.cover,title:entry.title,shortTitle:book.coverTitle,edition:book.edition||'',author:book.author.split(' · ')[0],page,named:!!position.label,label:position.label||(page?'الصفحة '+ar(page):''),total:pageNumber(position.total),wird,plan,
+    read:readHref(entry,page),listen:plan?(wird.track?plan.listen+wird.track:null):book.listen||null,study:plan?.study?'https://mudarasat-kutub.vercel.app/#/'+plan.study+'/summaries/section-'+String(wird.number).padStart(2,'0'):null,when:Math.max(position.at||0,position.listenAt||0)};
+  }).sort((a,b)=>b.when-a.when||Number(!!b.plan)-Number(!!a.plan));
+ }
+ window.maktabatukHome={ar,icon,escape,cover,drawing:id=>drawing(drawingOf[id]||'star','hero-drawing'),started};
+
+ const listen=started().find(book=>book.listen);
+ if(listen)for(const link of document.querySelectorAll('[data-listen-link]'))link.href=listen.listen;
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
+})();

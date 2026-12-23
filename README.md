@@ -22,3 +22,9 @@ npx wrangler deploy
 
 Les fichiers JS/CSS sont servis avec un cache long (`immutable`).
 À chaque modification d'un fichier JS/CSS, change son `?v=` dans les pages qui l'appellent (et dans `sw.js`).
+
+## Écrans Aujourd'hui et Bibliothèque
+
+- `today.html` est l'accueil : `/` y mène. `library.html` est la bibliothèque. Ils partagent `home.css` (palette en haut du fichier), `home.js` et `catalogue.js`.
+- `reading-log.js`, chargé aussi par les lecteurs, note sur l'appareil la dernière page lue et le dernier wird écouté de chaque livre.
+- `wirds.js` donne les pages de chaque wird. Les durées viennent des fichiers audio existants : quand le `?v=` de `badriyun-audio-data.js`, `zad2-audio-data.js` ou `zad-recordings.js` change, change-le aussi dans `today.html` et `library.html`.
