@@ -1,7 +1,9 @@
 'use strict';
 (()=>{
  const {ar,icon,escape,cover,pageImage,started,minutes}=window.maktabatukHome,wirds=window.maktabatukWirds;
- const main=document.getElementById('today'),books=started(),current=books[0];
+ const main=document.getElementById('today'),
+  // A word looked up in a dictionary does not replace the current reading.
+  books=started().filter(book=>book.category!=='maajim'),current=books[0];
  const printed=(book,page)=>ar(book.plan?.printed?book.plan.printed(page):page);
  const row=(id,title,text,href)=>'<a class="book-row" href="'+escape(href)+'">'+cover(id,title)+'<span class="book-row-text"><strong>'+escape(title)+'</strong><span>'+escape(text)+'</span></span></a>';
 

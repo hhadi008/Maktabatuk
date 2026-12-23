@@ -12,6 +12,8 @@ load('study-data.js',['courses','additionalBook','bookRecordings','narrativeSumm
 load('zad-study.js',['zadIdeas']);load('shamael-study.js',['shamaelIdeas']);load('shelf-data.js');
 load('shamael-book.js',['shamaelBook']);load('waraqat-data.js',['waraqatBook']);load('iksir-data.js',['iksirBook']);load('nukhbah-data.js',['nukhbahBook']);
 const {courses,additionalBook,shelfBooks,shamaelBook,waraqatBook,iksirBook,nukhbahBook}=context.window;
+// Les معاجم : pages toutes de la même taille, décrites par outils/maajim.py.
+const dictionaries=JSON.parse(fs.readFileSync(path.join(sources,'maajim.json'),'utf8')),dictionaryVolumes=Object.entries(dictionaries.books).flatMap(([id,volumes])=>volumes.map((volume,index)=>({key:volumes.length>1?id+'-'+(index+1):id,id,...volume})));
 const GENERATED="'use strict';\n// Généré par outils/donnees-livres.js. Ne pas modifier à la main.\n";
 
 // --- Images des pages ---
@@ -41,9 +43,17 @@ const sira=courses.map(course=>{const first=course.bookStart||count+5;count+=cou
 fs.writeFileSync(path.join(folder,'page-images.js'),GENERATED+`window.maktabatukPageImages=(()=>{
  const sira=${JSON.stringify(sira)};
  const books=${JSON.stringify(result)};
+ // The dictionaries: ${dictionaries.perFile} pages of the same size in each file.
+ const dictionaries=${JSON.stringify(Object.fromEntries(dictionaryVolumes.map(({key,count})=>[key,count])))};
  // The image of a page and, when the file holds several pages, where the page is in it.
  return (key,page)=>{
   if(key==='sira'){const part=sira.find(([,first,count])=>page>=first&&page<first+count);return part?{src:'pages/'+part[0]+'/'+(page-part[1]+1)+'.webp'}:null;}
+  const count=dictionaries[key];
+  if(count){
+   if(!(page>=1&&page<=count))return null;
+   const first=page-(page-1)%${dictionaries.perFile},last=Math.min(first+${dictionaries.perFile-1},count);
+   return {src:'pages/'+key+'-atlas/'+first+'-'+last+'.webp',crop:{width:${dictionaries.width},height:${dictionaries.height},left:0,top:(page-first)*${dictionaries.height},atlasWidth:${dictionaries.width},atlasHeight:(last-first+1)*${dictionaries.height}}};
+  }
   const book=books[key];if(!book||!(page>=1))return null;
   let file=-1,number=0;
   for(const mark of book.pages){
@@ -76,6 +86,8 @@ for(const book of shelfBooks)for(const volume of book.volumes){
   // The wirds of بدريون are in wirds.js.
   ...(volume.sections&&book.id!=='badriyun'?{sections:volume.sections.map(({id,title,number,kind,page,endPage,offset})=>({id,title,...(number?{number}:{}),kind,page,end:endPage,...(offset?{offset}:{})}))}:{})};
 }
+const archive={ayn:'8_20210413_202104',mufradat:'1_20240701_20240701_1853',maqayis:'1_20230321_20230321_1206'};
+for(const {key,id,count,sections} of dictionaryVolumes)data[key]={count,pages:'archive',pdf:'https://archive.org/details/'+archive[id],sections:sections.map(section=>({...section,kind:'harf'}))};
 fs.writeFileSync(path.join(folder,'book-data.js'),GENERATED+'window.maktabatukBookData='+JSON.stringify(data)+';\n');
 
 // --- Résumés par sujet ---

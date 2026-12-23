@@ -38,6 +38,13 @@ Les fichiers JS/CSS sont servis avec un cache long (`immutable`).
 - `reading-log.js` note sur l'appareil la dernière page lue, le dernier enregistrement écouté et les wirds terminés.
 - `covers/` contient les vraies couvertures. Pour en ajouter une, dépose `covers/<livre>.webp` (420 px de large) et ajoute son nom à la liste `covers` de `home.js` et à `sw.js`. Sans image, le titre est composé.
 
+## المعاجم
+
+- `maajim.html` cherche un mot ou une racine dans المفردات, مقاييس اللغة et العين à la fois. Tout le calcul est dans `maajim-worker.js` : du mot à sa racine, puis aux entrées ; le texte entier seulement à la demande.
+- `python3 outils/maajim.py <sources> <sortie> --pages` prépare les images (`pages/`), l'index et les textes (`search/`), à copier dans `public/`. Ces fichiers ne sont pas dans Git. Les sources sont indiquées en tête du script. Lance ensuite `node outils/donnees-livres.js`.
+- Si les données changent, change `VERSION` dans `maajim-worker.js`.
+- Textes : corpus OpenITI, licence CC BY-NC-SA 4.0 (usage non commercial, source citée sur la page).
+
 ## Essayer sans mettre en ligne
 
 `node outils/essai-local.js "<un autre dossier public qui contient les médias>"`, puis ouvre http://localhost:8780/.

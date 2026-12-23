@@ -5,7 +5,7 @@
  const {navigation,books}=window.maktabatukCatalogue,plans=window.maktabatukWirds,bookData=window.maktabatukBookData;
  const {ar,saved,readHref}=window.maktabatukHome;
  const pad=number=>String(number).padStart(2,'0');
- const UNITS={wird:{one:'الورد',done:'أتممت الورد',many:'الأوراد'},bab:{one:'الباب',many:'الأبواب'},fasl:{one:'الفصل',many:'الفصول'}};
+ const UNITS={wird:{one:'الورد',done:'أتممت الورد',many:'الأوراد'},bab:{one:'الباب',many:'الأبواب'},fasl:{one:'الفصل',many:'الفصول'},harf:{one:'الحرف',many:'الحروف'}};
  // In these books the cover is page 1 of the file, so the printed number is one behind.
  const coverFirst=new Set(['shamael','iksir']);
  const matn=new Set(['waraqat','iksir','nukhbah']);
