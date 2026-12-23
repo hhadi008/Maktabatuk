@@ -1,5 +1,5 @@
 'use strict';
-// Shared by the Today page and the library: icons, covers, reading positions, listening link.
+// Shared by the Today page and the library: icons, covers, page images, reading positions, listening link.
 (()=>{
  const ar=n=>Number(n).toLocaleString('ar-u-nu-arab',{useGrouping:false});
  const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -13,14 +13,19 @@
   close:'<path d="m6 6 12 12M18 6 6 18"/>'
  };
  const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+paths[name]+'</svg>';
- // Each cover has one of five drawings; its colours are in home.css.
- const drawings={
-  arch:'M8 70a42 42 0 0 1 84 0H72a22 22 0 0 0-44 0z',star:'M26 11h48v48H26zM50 1l34 34-34 34-34-34z',columns:'M8 70V42h18v28zM30 70V26h18v44zM52 70V8h18v62zM74 70V32h18v38z',
-  moon:'M66 6a32 32 0 1 0 0 58 27 27 0 1 1 0-58z',book:'M6 18c15-7 28-5 41 4v46C34 59 21 57 6 63zM94 18c-15-7-28-5-41 4v46c13-9 26-11 41-5z'
+ // Real covers are in covers/. The other books show their title, typeset.
+ const covers=new Set(['zad','badriyun','shamael','hisham','rawd','tabaqat','iksir','risala','nukhbah','waraqat','mutammima']);
+ const sameCover={zad2:'zad','tabaqat-women':'tabaqat'};
+ const cover=(id,title)=>{
+  const name=sameCover[id]||id;
+  return '<span class="cover">'+(covers.has(name)?'<img src="covers/'+name+'.webp" alt="" loading="lazy" decoding="async">':'<span class="cover-title" aria-hidden="true">'+escape(title)+'</span>')+'</span>';
  };
- const drawingOf={zad:'arch',zad2:'arch',badriyun:'star',sira:'book',shamael:'moon',hisham:'columns',rawd:'arch',tabaqat:'columns','tabaqat-women':'columns',bukhari:'book',iksir:'star',madarij:'columns',taqrib:'book',risala:'moon',nukhbah:'star',waraqat:'arch',mutammima:'columns'};
- const drawing=(name,cls)=>'<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 100 70"><path d="'+drawings[name]+'"/></svg>';
- const cover=(id,title,extra='')=>'<span class="cover" data-book="'+escape(id)+'">'+(title?'<span class="cover-title">'+escape(title)+'</span>':'')+drawing(drawingOf[id]||'star','cover-drawing')+extra+'</span>';
+ // One page of a book, cut out of its file when the file holds several pages.
+ function pageImage(key,page,alt){
+  const found=window.maktabatukPageImages?.(key,page);if(!found)return '';
+  const {src,crop}=found,percent=value=>(value*100).toFixed(4)+'%';
+  return '<span class="page"'+(crop?' style="aspect-ratio:'+crop.width+'/'+crop.height+'"':'')+'><img src="'+src+'" alt="'+escape(alt)+'" decoding="async"'+(crop?' style="width:'+percent(crop.atlasWidth/crop.width)+';transform:translate(-'+percent(crop.left/crop.atlasWidth)+',-'+percent(crop.top/crop.atlasHeight)+')"':'')+'></span>';
+ }
 
  const {navigation,books}=window.maktabatukCatalogue,wirds=window.maktabatukWirds;
  const saved=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
@@ -64,7 +69,7 @@
     read:readHref(entry,page),listen:plan?(wird.track?plan.listen+wird.track:null):book.listen||null,study:plan?.study?'https://mudarasat-kutub.vercel.app/#/'+plan.study+'/summaries/section-'+String(wird.number).padStart(2,'0'):null,when:Math.max(position.at||0,position.listenAt||0)};
   }).sort((a,b)=>b.when-a.when||Number(!!b.plan)-Number(!!a.plan));
  }
- window.maktabatukHome={ar,icon,escape,cover,drawing:id=>drawing(drawingOf[id]||'star','hero-drawing'),started};
+ window.maktabatukHome={ar,icon,escape,cover,pageImage,started};
 
  const listen=started().find(book=>book.listen);
  if(listen)for(const link of document.querySelectorAll('[data-listen-link]'))link.href=listen.listen;

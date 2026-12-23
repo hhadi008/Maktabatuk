@@ -45,3 +45,7 @@
 # --- Polices (non versionnées) : 30 jours ---
 /fonts/*
   Cache-Control: public, max-age=2592000
+
+# --- Couvertures (non versionnées) : 30 jours ---
+/covers/*
+  Cache-Control: public, max-age=2592000

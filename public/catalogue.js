@@ -26,7 +26,7 @@
  const shelves=document.getElementById('catalogue-shelves'),empty=document.getElementById('catalogue-empty'),sheet=document.getElementById('work-sheet');
 
  function card(work){
-  return '<button type="button" class="work" data-work="'+work.id+'" aria-haspopup="dialog">'+cover(work.id,work.title,heard(work)?'<span class="heard">'+icon('listen')+'<span class="visually-hidden">فيه استماع</span></span>':'')+'<span class="work-author">'+escape(work.author)+'</span><span class="work-volumes">'+counted(work)+'</span></button>';
+  return '<button type="button" class="work" data-work="'+work.id+'" aria-haspopup="dialog">'+cover(work.id,work.title)+'<span class="work-title">'+escape(work.title)+'</span><span class="work-note">'+escape(work.author)+'</span>'+(counted(work)?'<span class="work-note">'+counted(work)+'</span>':'')+(heard(work)?'<span class="work-note heard">'+icon('listen')+'مع استماع</span>':'')+'</button>';
  }
  function render(){
   const words=plain(query.trim());
@@ -41,7 +41,7 @@
  }
  function openSheet(work){
   const several=work.volumes.length>1,first=work.volumes[0];
-  sheet.innerHTML='<div class="sheet-head">'+cover(work.id,'')+'<div><h2 id="work-title">'+escape(several?work.title:first.title)+'</h2><p>'+escape(first.author)+'</p>'+(!several&&first.subtitle?'<p>'+escape(first.subtitle)+'</p>':'')+'</div><button type="button" class="icon-button" data-close aria-label="إغلاق">'+icon('close')+'</button></div>'+work.volumes.map(volume=>{
+  sheet.innerHTML='<button type="button" class="icon-button" data-close aria-label="إغلاق">'+icon('close')+'</button><div class="sheet-head">'+cover(work.id,work.title)+'<h2 id="work-title">'+escape(several?work.title:first.title)+'</h2><p>'+escape(first.author)+'</p>'+(!several&&first.subtitle?'<p>'+escape(first.subtitle)+'</p>':'')+'</div>'+work.volumes.map(volume=>{
    const name=several?(volume.edition||volume.title):'';
    const action=(href,kind,label,style)=>href?'<a class="button '+style+'" href="'+escape(href)+'"'+(name?' aria-label="'+escape(label+'، '+volume.title)+'"':'')+'>'+icon(kind)+label+'</a>':'';
    return '<div class="volume">'+(name?'<h3>'+escape(name)+'</h3>':'')+'<div class="actions">'+action(volume.read,'read','القراءة','primary')+action(volume.listen,'listen','الاستماع','plain')+action(volume.study,'study','المدارسة','plain')+'</div></div>';

@@ -27,4 +27,6 @@ Les fichiers JS/CSS sont servis avec un cache long (`immutable`).
 
 - `today.html` est l'accueil : `/` y mène. `library.html` est la bibliothèque. Ils partagent `home.css` (palette en haut du fichier), `home.js` et `catalogue.js`.
 - `reading-log.js`, chargé aussi par les lecteurs, note sur l'appareil la dernière page lue et le dernier wird écouté de chaque livre.
+- `page-images.js` dit où trouver l'image de chaque page, pour montrer sur l'accueil celle où l'on s'est arrêté. Il est généré : `node outils/page-images.js` quand un livre est ajouté ou que ses pages changent.
+- `covers/` contient les vraies couvertures. Pour en ajouter une, dépose `covers/<livre>.webp` (420 px de large) et ajoute son nom à la liste `covers` de `home.js` et à `sw.js`. Sans image, le titre est composé.
 - `wirds.js` donne les pages de chaque wird. Les durées viennent des fichiers audio existants : quand le `?v=` de `badriyun-audio-data.js`, `zad2-audio-data.js` ou `zad-recordings.js` change, change-le aussi dans `today.html` et `library.html`.
