@@ -1,5 +1,5 @@
 {
-  "version": "70.38",
-  "based_on_version": "70.37",
-  "changes": "Synchronize the desktop, mobile and shelf book selectors with the library catalogue and current Sira/Academy categories, including all book volumes."
+  "version": "72.1",
+  "based_on_version": "70.38",
+  "changes": "New design on every screen: Today, library, book page, one reader for all the books (reading, listening, search, end of a wird), summaries. Same addresses and saved positions as before."
 }

@@ -4,9 +4,9 @@
 
 # --- Sécurité : toutes les réponses ---
 # Le hash sha256 correspond au seul <script> en ligne, dans index.html.
-# Si ce script change, recalculer le hash : sinon la redirection vers la bibliothèque est bloquée.
+# Si ce script change, recalculer le hash : sinon la redirection vers l'accueil est bloquée.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-myvxjQAT1S0t3HwZkPE/u4ofy1tgMO3TYGx7trDpsgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://archive.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-AhlXFC2EbVnpos25eom0dAC7SUTdK4xYvQu1PbkSKZA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://archive.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
@@ -44,4 +44,8 @@
 
 # --- Polices (non versionnées) : 30 jours ---
 /fonts/*
+  Cache-Control: public, max-age=2592000
+
+# --- Couvertures (non versionnées) : 30 jours ---
+/covers/*
   Cache-Control: public, max-age=2592000
