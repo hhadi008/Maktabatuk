@@ -40,7 +40,7 @@ Les fichiers JS/CSS sont servis avec un cache long (`immutable`).
 
 ## المعاجم
 
-- `maajim.html` cherche un mot ou une racine dans المفردات, مقاييس اللغة et العين à la fois. Tout le calcul est dans `maajim-worker.js` : du mot à sa racine, puis aux entrées ; le texte entier seulement à la demande.
+- `maajim.html` cherche un mot ou une racine dans المفردات, النهاية, مقاييس اللغة et العين à la fois. Tout le calcul est dans `maajim-worker.js` : du mot à sa racine, puis aux entrées ; le texte entier seulement à la demande.
 - `python3 outils/maajim.py <sources> <sortie> --pages` prépare les images (`pages/`), l'index et les textes (`search/`), à copier dans `public/`. Ces fichiers ne sont pas dans Git. Les sources sont indiquées en tête du script. Lance ensuite `node outils/donnees-livres.js`.
 - Si les données changent, change `VERSION` dans `maajim-worker.js`.
 - Textes : corpus OpenITI, licence CC BY-NC-SA 4.0 (usage non commercial, source citée sur la page).

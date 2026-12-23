@@ -5,3 +5,4 @@ public/books/
 public/search/
 .wrangler/
 node_modules/
+__pycache__/

@@ -4,10 +4,11 @@
     python3 outils/maajim.py <sources> <sortie> [--pages]
 
 <sources> contient :
-- ayn.txt, mufradat.txt, maqayis.txt : textes du corpus OpenITI (CC BY-NC-SA 4.0), dépôts OpenITI/0175AH,
-  0525AH et 0400AH, versions Shamela0001682, Shamela0023636 et Shamela0021710 ;
-- pour --pages, ayn-01.pdf à ayn-08.pdf, mufradat-01.pdf, maqayis-01.pdf à maqayis-06.pdf : scans des mêmes éditions,
-  archive.org/details/8_20210413_202104, 1_20240701_20240701_1853 et 1_20230321_20230321_1206.
+- ayn.txt, mufradat.txt, maqayis.txt, nihaya.txt : textes du corpus OpenITI (CC BY-NC-SA 4.0), dépôts OpenITI/0175AH,
+  0525AH, 0400AH et 0625AH, versions Shamela0001682, Shamela0023636, Shamela0021710 et Shamela0023691 ;
+- ayn-01.pdf à ayn-08.pdf, mufradat-01.pdf, maqayis-01.pdf à maqayis-06.pdf, nihaya-01.pdf à nihaya-05.pdf : scans des
+  mêmes éditions, archive.org/details/8_20210413_202104, 1_20240701_20240701_1853, 1_20230321_20230321_1206 et
+  NihayaFiGharibHadith.
 <sortie> reçoit search/ et pages/, à copier dans public/. outils/donnees/maajim.json est aussi mis à jour.
 Dans ces scans, le numéro de la page du fichier est celui qui est imprimé.
 """
@@ -15,7 +16,7 @@ import bisect,glob,json,os,re,subprocess,sys,tempfile
 from multiprocessing import Pool
 
 WIDTH,HEIGHT,PER_FILE,CHUNK=1055,1590,3,60
-BOOKS={'ayn':8,'mufradat':1,'maqayis':6}
+BOOKS={'ayn':8,'mufradat':1,'maqayis':6,'nihaya':5}
 MARK='\x01[^\x02]*\x02'
 WEAK='ءاوي'
 # Mots suivis de deux-points qui ne sont pas des entrées du العين.
@@ -96,20 +97,59 @@ def titled_heads(rows):
         heads.append(([name],place))
     return heads
 
+def nihaya_rows(rows):
+    """النهاية : un titre par entrée. Le texte source prend aussi pour titres des bouts de phrase, à remettre en place."""
+    words={word for row in rows for word in re.findall('[ء-ي]+',row)}
+    unnamed=iter(['(آمين)','(ترة)']);result=[];glue=False
+    def join(before,after):
+        left=re.search('[ء-ي]+$',before);right=re.match('[ء-ي]+',after)
+        if not left or not right:return before+' '+after
+        whole=left[0]+right[0] in words;apart=left[0] in words and right[0] in words and min(len(left[0]),len(right[0]))>1 and not re.fullmatch('[وفبك]?ال[أإمت]?|الاست|و[اإت]',left[0])
+        return before+(' ' if apart and not whole else '')+after
+    for row in rows:
+        # Signatures des cahiers : « (5- النهاية- 1) ».
+        row=re.sub(r' ?\(\d+- ?النهاية ?- ?\d\)|(?<=^# )النهاية ?-? \d(?!\d)','',row)
+        if not row.startswith('### '):
+            text=re.sub('^# ','',row)
+            if glue:
+                glue=False
+                result[-1]+=text if result[-1][-1:]==' ' else ('' if re.search('[ء-ي]$',result[-1]) and re.match('[ء-ي]',text) else ' ')+text
+                continue
+            named=re.match(r'# ((?:'+MARK+r'| )*)(\([ء-ي]{3,6}\))(?! بالصاد)(.*)',row)
+            if named:
+                result.append('### | '+named[1]+named[2])
+                if clean(named[3]):result.append('# '+named[3].strip(' -'))
+            elif not re.fullmatch(r'# (?:\(\)|(?:«\d+» ?)?\)?)\s*',row):result.append(row)
+            continue
+        raw=re.sub(r'^### [|$] ?','',row);title=clean(raw);glue=False
+        if title=='()':result.append('### | '+next(unnamed))
+        elif re.match(r'### \|PARATEXT',row):result.append('### |')
+        elif re.match(r'\(?(?:باب ال|حرف ال|مقدمة)',title):result.append('### | '+raw.strip('() '))
+        elif re.match(r'\((?!ه\))',title):result.append('### | '+raw.strip()+('' if ')' in raw else ')'))
+        elif not title or re.fullmatch(r'\d+-',title):continue
+        else:result[-1]=join(result[-1],raw);glue=True
+    return result
+
+def nihaya_heads(rows):
+    found=((i,re.fullmatch(r'\(([ء-ي ]+)\)',clean(row[5:]))) for i,row in enumerate(rows) if row.startswith('### |'))
+    return [([name[1].strip()],i) for i,name in found if name]
+
 def entries(book,rows,pages):
     if book=='ayn':heads=ayn_heads(rows)
+    elif book=='nihaya':heads=nihaya_heads(rows)
     else:
         first=next(i for i,row in enumerate(rows) if row.startswith('### ') and re.search(r'\| ?\[?كتاب (الألف|الهمزة)',row))
         heads=[head for head in titled_heads(rows) if head[1]>first]
     if book=='mufradat':
         last=next(i for i,row in enumerate(rows) if 'مقدمة للفهارس' in row);heads=[head for head in heads if head[1]<last]
-    limits=sorted({i for _,i in heads}|{i for i,row in enumerate(rows) if row.startswith('### ') and re.search('باب|حرف|كتاب|فهارس',row)}|{len(rows)})
+    limits=sorted({i for _,i in heads}|{i for i,row in enumerate(rows) if row.startswith('### ') and re.search(r'باب|حرف|كتاب|فهارس|^### \|$',row)}|{len(rows)})
     result=[]
     for names,i in sorted(heads,key=lambda head:head[1]):
         text='\n'.join(filter(None,(clean(re.sub(r'^(# |### \|+ ?)','',row)) for row in rows[i:limits[bisect.bisect_right(limits,i)]])))
         text=tidy(text).lstrip('. ')
         first,_,rest=text.partition('\n')
         if book!='ayn' and first.strip('() :')in names:text=rest
+        if book=='nihaya':text=re.sub(r'^(?:\('+names[0]+r'\))?[\s-]*','',text)
         names=[re.sub('^و?ال(?=[ء-ي]{4})','',name) for name in names]
         result.append((list(dict.fromkeys(names)),pages[i],text.strip()))
     return result
@@ -120,8 +160,10 @@ def sections(book,rows,pages,counts):
     for i,row in enumerate(rows):
         if not row.startswith('### '):continue
         title=clean(row[4:]).strip('|[] ')
-        named=re.fullmatch('حرف [ء-ي]+|باب (?:الذال|الثاء|الراء|اللام|النون|الفاء|الباء|الميم)|باب الحروف المعتلة.*' if book=='ayn' else 'كتاب [ء-ي]+|مقدمة المحقق|المقدمة',title)
+        named=re.fullmatch('حرف [ء-ي]+|باب (?:الذال|الثاء|الراء|اللام|النون|الفاء|الباء|الميم)|باب الحروف المعتلة.*' if book=='ayn' else 'مقدمة المؤلف|حرف [ء-ي]+(?: المعجمة)?' if book=='nihaya' else 'كتاب [ء-ي]+|مقدمة المحقق|المقدمة',title)
         if named:found.append((re.sub('^باب (?!الحروف)','حرف ',re.sub(r' \(.*','',title)),*pages[i]))
+    # Les index généraux de النهاية, en fin de dernier volume, ne sont pas dans le texte.
+    if book=='nihaya':found.append(('الفهارس العامة',5,305))
     result={}
     for volume in range(1,BOOKS[book]+1):
         rows_=[(title,page) for title,v,page in found if v==volume]
@@ -134,7 +176,9 @@ def texts(sources,out,counts):
     data={'width':WIDTH,'height':HEIGHT,'perFile':PER_FILE,'books':{}};index={}
     write=lambda path,value:(os.makedirs(os.path.dirname(path),exist_ok=True),open(path,'w',encoding='utf8').write(json.dumps(value,ensure_ascii=False,separators=(',',':'))))
     for book,volumes in BOOKS.items():
-        rows=lines(f'{sources}/{book}.txt');pages=pages_of(rows);found=entries(book,rows,pages)
+        rows=lines(f'{sources}/{book}.txt')
+        if book=='nihaya':rows=nihaya_rows(rows)
+        pages=pages_of(rows);found=entries(book,rows,pages)
         index[book]=[['،'.join(names),volume,page] for names,(volume,page),_ in found]
         for k in range(0,len(found),CHUNK):write(f'{out}/search/maajim/{book}/{k//CHUNK}.json',[text for _,_,text in found[k:k+CHUNK]])
         # Texte de chaque page, pour la recherche dans tout le texte et celle du lecteur.
