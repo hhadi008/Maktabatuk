@@ -37,3 +37,7 @@ Les fichiers JS/CSS sont servis avec un cache long (`immutable`).
 - `page-images.js`, `book-data.js` et `ideas-*.js` sont générés par `node outils/donnees-livres.js` à partir de `outils/donnees/`. À relancer quand un livre est ajouté ou modifié.
 - `reading-log.js` note sur l'appareil la dernière page lue, le dernier enregistrement écouté et les wirds terminés.
 - `covers/` contient les vraies couvertures. Pour en ajouter une, dépose `covers/<livre>.webp` (420 px de large) et ajoute son nom à la liste `covers` de `home.js` et à `sw.js`. Sans image, le titre est composé.
+
+## Essayer sans mettre en ligne
+
+`node outils/essai-local.js "<un autre dossier public qui contient les médias>"`, puis ouvre http://localhost:8780/.
