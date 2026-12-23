@@ -10,7 +10,7 @@
  // Search ignores vowel marks, hamza forms and the article.
  const plain=text=>text.normalize('NFD').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/(^|\s)ال/g,'$1');
  const haystack=new Map(list.map(work=>[work.id,plain([work.title,work.author,...work.volumes.flatMap(volume=>[volume.title,volume.author||'',volume.subtitle||''])].join(' '))]));
- const filters=[['all','الكل'],['sira','السيرة'],['academy','الباجي'],['listen','فيه استماع']];
+ const filters=[['all','الكل'],['sira','السيرة'],['academy','الباجي'],['maajim','المعاجم'],['listen','فيه استماع']];
  let filter='all',query='';
 
  root.innerHTML='<div class="catalogue-tools"><label class="search-field">'+icon('search')+'<input type="search" id="catalogue-search" placeholder="ابحث بالكتاب أو المؤلف" aria-label="البحث بالكتاب أو المؤلف" autocomplete="off"></label><div class="chips" role="group" aria-label="تصفية الكتب">'+filters.map(([id,label])=>'<button type="button" data-filter="'+id+'">'+label+'</button>').join('')+'</div></div><div id="catalogue-shelves"></div><p id="catalogue-empty" class="empty" role="status"></p>';
@@ -25,9 +25,9 @@
   shelves.innerHTML=Object.entries(categories).map(([category,title])=>{
    const items=shown.filter(work=>work.category===category);if(!items.length)return '';
    if(category==='academy')items.sort((a,b)=>academyOrder.indexOf(a.id)-academyOrder.indexOf(b.id));
-   return '<section class="shelf" aria-labelledby="shelf-'+category+'"><h2 id="shelf-'+category+'">'+title+'</h2><div class="works">'+items.map(card).join('')+'</div></section>';
+   return '<section class="shelf" aria-labelledby="shelf-'+category+'"><h2 id="shelf-'+category+'">'+title+'</h2>'+(category==='maajim'?'<a class="shelf-search" href="maajim">'+icon('search')+'ابحث عن كلمة في المعاجم</a>':'')+'<div class="works">'+items.map(card).join('')+'</div></section>';
   }).join('');
-  empty.textContent=shown.length?'':'لا يوجد كتاب بهذا الاسم. جرّب اسم المؤلف.';
+  empty.innerHTML=shown.length?'':'لا يوجد كتاب بهذا الاسم. جرّب اسم المؤلف، أو <a href="maajim?q='+encodeURIComponent(query.trim())+'">ابحث عن «'+escape(query.trim())+'» في المعاجم</a>.';
   for(const button of root.querySelectorAll('[data-filter]'))button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
  }
  root.addEventListener('click',event=>{

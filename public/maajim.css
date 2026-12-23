@@ -1,0 +1,47 @@
+/* Search in the dictionaries. Loaded after home.css. */
+[data-page="maajim"] .brand{display:none}
+[data-page="maajim"] .site-header{padding:0}
+.maajim-page{width:100%;max-width:860px;margin:0 auto;padding:16px 24px 40px}
+.maajim-page>h1{margin-bottom:12px;font-size:32px}
+.maajim-form{display:flex;gap:10px}
+.maajim-form .search-field{flex:1;width:auto;min-width:0}
+.maajim-form .button{min-height:48px;padding-inline:20px;cursor:pointer}
+.maajim-page .chips{margin-top:10px}
+.maajim-intro{padding-top:14px;color:var(--soft)}
+.examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 22px}
+.examples button,.roots button{min-height:44px;padding:2px 16px 0;border:1px solid var(--border);border-radius:3px;background:transparent;color:var(--light);cursor:pointer}
+.examples button:hover,.roots button:hover{border-color:var(--light)}
+.maajim-books a{display:flex;flex-direction:column;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
+.maajim-books strong{color:var(--light);font:700 20px/1.6 var(--title)}
+.maajim-books a:hover strong{text-decoration:underline}
+.maajim-books span{font-size:14px}
+.source{padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+#maajim-status:not(:empty){padding:16px 0 4px;color:var(--soft)}
+.roots:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0 8px;color:var(--soft)}
+.entry{margin-top:14px;padding:16px 20px 8px;background:#fff;color:var(--dark)}
+.entry header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
+.entry h3{font-size:26px}
+.entry header p{color:var(--muted);font-size:14px}
+.entry-text{padding:4px 0 6px;font-size:17px;line-height:2;white-space:pre-line;overflow-wrap:anywhere}
+.entry-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;border-top:1px solid #c9c4bf}
+.entry-actions button,.entry-actions a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:transparent;font-weight:700;text-decoration:none;cursor:pointer}
+.entry-actions a{margin-inline-start:auto}
+.entry-actions button:hover,.entry-actions a:hover{text-decoration:underline}
+#maajim-texts{padding-top:26px}
+#maajim-texts>.button,.text-results .button{width:100%;background:transparent;white-space:normal;cursor:pointer}
+#maajim-texts h2{font-size:24px;overflow-wrap:anywhere}
+.text-results{padding-top:16px}
+.text-results h3{font-size:20px}
+.text-results .note{padding-bottom:8px;color:var(--soft);font-size:14px}
+.text-results .button{margin-top:10px}
+.text-result{display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
+.text-result:hover{background:#352e31}
+.text-result span{display:block;color:var(--soft);overflow-wrap:anywhere}
+.text-result mark{background:transparent;color:var(--light);font-weight:700;text-decoration:underline;text-decoration-color:#b98a6c;text-underline-offset:4px}
+@media (min-width:760px){
+ [data-page="maajim"] .site-header{justify-content:flex-start;gap:44px;width:100%;max-width:1280px;margin:0 auto;padding:14px clamp(24px,3.5vw,48px)}
+ [data-page="maajim"] .brand{display:block}
+ .maajim-page{padding-top:36px}
+ .maajim-page>h1{font-size:36px}
+ .entry{padding-inline:28px}
+}

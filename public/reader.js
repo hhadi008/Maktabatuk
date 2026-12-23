@@ -27,8 +27,9 @@
     const found=page?window.shelfProgress.resolve({layoutVersion:3,excludedSourcePages:[1],volumes},{},volume,page,()=>({}),params.get('layout')):{volume:Number(volume)||asked||1,page:null};
     return ask(volumeKey(id,found.volume),'read',found.page);
    }
-   if(id==='rawd'&&!volume)volume=latest(['rawd-1','rawd-2'])||1;
-   return ask(id==='rawd'?volumeKey(id,volume):id,listening?'listen':'read',page,number(/^#listen-(\d+)$/));
+   const volumes={rawd:2,maqayis:6,ayn:8}[id];
+   if(volumes&&!(volume>=1&&volume<=volumes))volume=latest(Array.from({length:volumes},(_,index)=>id+'-'+(index+1)))||1;
+   return ask(volumes?volumeKey(id,volume):id,listening?'listen':'read',page,number(/^#listen-(\d+)$/));
   }
   const listen=hash.match(/^#(?:(zad2|zad|badriyun)-)?listen(?:-(\d+))?$/);
   if(listen)return ask(listen[1]||'sira','listen',null,listen[2]===undefined?null:Number(listen[2]));
@@ -195,7 +196,7 @@
  function openMore(){
   const study=section&&book.studyHref(section),link=(href,name,label)=>href?'<a class="menu-link" href="'+escape(href)+'"'+(href.startsWith('ideas')?'':' target="_blank" rel="noopener noreferrer"')+'>'+icon(name)+label+'</a>':'';
   $('more').innerHTML=sheetHead('more-title',book.title)+'<div class="zoom-row"><span>حجم الصفحة</span><button type="button" class="button" data-zoom="-1" aria-label="تصغير الصفحة">−</button><output id="zoom-value"></output><button type="button" class="button" data-zoom="1" aria-label="تكبير الصفحة">+</button></div>'+
-   link(study,'study','مدارسة '+escape(section?.title||''))+link(book.ideasHref,'study','المدارسة')+link(book.pdf,'out','الكتاب بصيغة PDF')+link(section?.track?.pdf,'out',escape(section?.title||'')+' بصيغة PDF')+link(book.recordingSource,'out','مصدر التسجيلات');
+   link(study,'study','مدارسة '+escape(section?.title||''))+link(book.ideasHref,'study','المدارسة')+link(book.pdf,'out',book.data.pages==='archive'?'مصدر الصور':'الكتاب بصيغة PDF')+link(section?.track?.pdf,'out',escape(section?.title||'')+' بصيغة PDF')+link(book.recordingSource,'out','مصدر التسجيلات');
   showZoom();$('more').showModal();
  }
  function showZoom(){$('zoom-value').textContent=ar(zoom)+'٪';for(const button of $('more').querySelectorAll('[data-zoom]'))button.disabled=!ZOOMS[ZOOMS.indexOf(zoom)+Number(button.dataset.zoom)];}
@@ -316,7 +317,7 @@
  const boxes=new Map();
  function openSearch(){
   const dialog=$('search');
-  dialog.innerHTML=sheetHead('search-title','البحث في الكتاب')+'<form class="search-form"><label class="search-field">'+icon('search')+'<input type="search" id="query" placeholder="كلمة أو عبارة" aria-label="كلمة أو عبارة" autocomplete="off" maxlength="160"></label><label class="check"><input type="checkbox" id="ignore"'+(hunt.ignore?' checked':'')+'>تجاهل التشكيل</label><button class="button primary">بحث</button></form><p id="search-status" class="status" role="status"></p><div id="search-results" class="results"></div><button type="button" class="button" id="search-more" hidden>نتائج أخرى</button><p class="note">النص مستخرج آليًّا من الصور، وقد تفوته بعض الكلمات.</p>';
+  dialog.innerHTML=sheetHead('search-title','البحث في الكتاب')+'<form class="search-form"><label class="search-field">'+icon('search')+'<input type="search" id="query" placeholder="كلمة أو عبارة" aria-label="كلمة أو عبارة" autocomplete="off" maxlength="160"></label><label class="check"><input type="checkbox" id="ignore"'+(hunt.ignore?' checked':'')+'>تجاهل التشكيل</label><button class="button primary">بحث</button></form><p id="search-status" class="status" role="status"></p><div id="search-results" class="results"></div><button type="button" class="button" id="search-more" hidden>نتائج أخرى</button>'+(book.data.pages==='archive'?'':'<p class="note">النص مستخرج آليًّا من الصور، وقد تفوته بعض الكلمات.</p>');
   $('query').value=hunt.query;dialog.showModal();$('query').focus();renderResults();
  }
  function renderResults(){
@@ -354,7 +355,7 @@
  function highlight(){
   for(const mark of all('.hit'))mark.remove();
   for(const element of $('pages').children){
-   const number=Number(element.dataset.page),row=hunt.rows.find(item=>item.page===number);if(!row)continue;
+   const number=Number(element.dataset.page),row=hunt.rows.find(item=>item.page===number);if(!row||book.data.pages==='archive')continue;
    const address='search/'+book.searchKey+'/boxes/'+row.group+'.json?v=70-11';
    if(!boxes.has(address))boxes.set(address,fetch(address).then(response=>{if(!response.ok)throw Error('boxes');return response.json();}).catch(()=>{boxes.delete(address);return {};}));
    boxes.get(address).then(found=>{

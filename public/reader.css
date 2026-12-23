@@ -156,7 +156,7 @@ button:disabled{opacity:.35;cursor:default}
 .book-head>.cover{width:176px;box-shadow:0 16px 36px rgba(0,0,0,.5)}
 .book-head h1{padding-top:20px;font-size:34px}
 .soft{color:var(--soft);font-size:14px}
-.book-head .chips{align-self:stretch;justify-content:center;margin-top:12px}
+.book-head .chips{align-self:stretch;justify-content:safe center;margin-top:12px}
 .book-actions{display:flex;flex-direction:column;gap:10px;align-self:stretch;padding-top:24px}
 .book-actions .actions .button{flex:1 1 0;padding-inline:6px}
 .book-links{display:flex;flex-wrap:wrap;gap:4px 24px;padding:16px 24px 24px;color:var(--soft);font-size:14px}

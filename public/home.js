@@ -87,7 +87,7 @@
     if(!page||page<wird.start||page>wird.end)page=wird.start;
    }
    const book=books.find(item=>item.read===entry.read)||books.find(item=>item.cover===entry.cover);
-   return {key:entry.key,cover:entry.cover,title:entry.title,shortTitle:book.coverTitle,edition:book.edition||'',author:book.author.split(' · ')[0],page,named:!!position.label,label:position.label||(page?'الصفحة '+ar(page):''),total:pageNumber(position.total),wird,plan,
+   return {key:entry.key,cover:entry.cover,category:entry.category,title:entry.title,shortTitle:book.coverTitle,edition:book.edition||'',author:book.author.split(' · ')[0],page,named:!!position.label,label:position.label||(page?'الصفحة '+ar(page):''),total:pageNumber(position.total),wird,plan,
     read:readHref(entry,page),listen:plan?(wird.track?plan.listen+wird.track:null):book.listen||null,study:plan?.study?'https://mudarasat-kutub.vercel.app/#/'+plan.study+'/summaries/section-'+String(wird.number).padStart(2,'0'):null,when:Math.max(position.at||0,position.listenAt||0)};
   }).sort((a,b)=>b.when-a.when||Number(!!b.plan)-Number(!!a.plan));
  }

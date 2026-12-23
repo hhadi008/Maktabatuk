@@ -1,5 +1,5 @@
 {
-  "version": "72.1",
+  "version": "73.1",
   "based_on_version": "70.38",
-  "changes": "New design on every screen: Today, library, book page, one reader for all the books (reading, listening, search, end of a wird), summaries. Same addresses and saved positions as before."
+  "changes": "Dictionaries: المفردات, مقاييس اللغة and العين, with one search by word or root across the three."
 }
