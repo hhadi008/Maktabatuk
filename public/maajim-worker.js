@@ -1,7 +1,7 @@
 'use strict';
 // Searches the dictionaries. A word leads to its root, then to the entries of that root; the whole text is searched on request.
 // Data prepared by outils/maajim.py. Nothing is loaded before the first search.
-const DATA='search/maajim/',VERSION='?v=73-1',BOOKS=['mufradat','maqayis','ayn'];
+const DATA='search/maajim/',VERSION='?v=73-2',BOOKS=['mufradat','nihaya','maqayis','ayn'];
 const files=new Map();
 function load(name){
  if(!files.has(name))files.set(name,fetch(new URL(DATA+name+VERSION,self.location.href)).then(response=>{if(!response.ok)throw Error(name);return response.json();}).catch(error=>{files.delete(name);throw error;}));
@@ -65,7 +65,10 @@ async function roots(){
  const places=[];
  for(const book of BOOKS)books[book].forEach(([names,volume,page],index)=>{
   const place={book,index,volume,page,names:names.split('،')};places.push(place);
-  for(const name of place.names){const key=fold(name);add(exact,key,place);add(near,loose(key),place);}
+  for(const name of place.names){const key=fold(name);add(exact,key,place);add(near,loose(key),place);
+   // زلزل, which some dictionaries list under زل.
+   if(/^(..)\1$/.test(key))add(near,loose(key.slice(0,2)),place);
+  }
  });
  return lookup={exact,near,chunk};
 }
@@ -75,9 +78,13 @@ function rootsOf(word,{exact,near}){
  for(const [root,cost] of candidates(fold(word.replace(/ٱ/g,'ا')))){
   const same=exact.get(root)||[],key=loose(root),alike=near.get(key);if(!alike)continue;
   // Three letters are the rule; a root found in several dictionaries is surer.
-  const books=new Set(alike.map(place=>place.book)).size;
-  const score=cost+(same.length?0:1.2)+(root.length<3?cost>0?.9:0:root.length>3&&cost?.6:0)-.4*books;
-  if(!found.has(key)||found.get(key).score>score)found.set(key,{score,root:same.length?same[0].names.find(name=>fold(name)===root):alike[0].names.find(name=>loose(fold(name))===key),places:[...same,...alike.filter(place=>!same.includes(place))]});
+  // النهاية also lists words as they look (ترة, أمت), so the other dictionaries decide whenever they have the root.
+  const others=alike.filter(place=>place.book!=='nihaya'),books=new Set(others.map(place=>place.book)).size;
+  const spelled=others.length?same.some(place=>place.book!=='nihaya'):same.length;
+  // A long word that is an entry as it stands: آمين, إستبرق.
+  const whole=same.length&&!cost&&root.length>3;
+  const score=cost+(spelled?0:1.2)-(whole?1.2:0)+(root.length<3?cost>0?.9:0:root.length>3&&cost?.6:0)-.4*books;
+  if(!found.has(key)||found.get(key).score>score)found.set(key,{score,root:spelled?same[0].names.find(name=>fold(name)===root):(others[0]||alike[0]).names.find(name=>loose(fold(name))===key),places:[...same,...alike.filter(place=>!same.includes(place))]});
  }
  return [...found.values()].sort((a,b)=>a.score-b.score);
 }

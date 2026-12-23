@@ -7,8 +7,8 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 // Même politique de sécurité qu'en ligne, sans le passage forcé en HTTPS.
 const policy=fs.readFileSync(path.join(site,'_headers'),'utf8').match(/Content-Security-Policy: (.*)/)[1].trim().replace('; upgrade-insecure-requests','');
 function find(name){
- // Un média absent du dossier des médias peut être dans le site d'essai : un livre pas encore en ligne.
- for(const root of /^\/(pages|audio|books|search)\//.test(name)?[media,site]:[site])for(const candidate of [name.endsWith('/')?name+'index.html':name,name+'.html']){
+ // Les médias du site d'essai passent avant : un livre pas encore en ligne, avec son index de recherche.
+ for(const root of /^\/(pages|audio|books|search)\//.test(name)?[site,media]:[site])for(const candidate of [name.endsWith('/')?name+'index.html':name,name+'.html']){
   const file=path.join(root,candidate);
   if(file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile())return file;
  }

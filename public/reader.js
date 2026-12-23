@@ -27,7 +27,7 @@
     const found=page?window.shelfProgress.resolve({layoutVersion:3,excludedSourcePages:[1],volumes},{},volume,page,()=>({}),params.get('layout')):{volume:Number(volume)||asked||1,page:null};
     return ask(volumeKey(id,found.volume),'read',found.page);
    }
-   const volumes={rawd:2,maqayis:6,ayn:8}[id];
+   const volumes={rawd:2,maqayis:6,ayn:8,nihaya:5}[id];
    if(volumes&&!(volume>=1&&volume<=volumes))volume=latest(Array.from({length:volumes},(_,index)=>id+'-'+(index+1)))||1;
    return ask(volumes?volumeKey(id,volume):id,listening?'listen':'read',page,number(/^#listen-(\d+)$/));
   }

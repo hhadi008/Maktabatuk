@@ -86,7 +86,7 @@ for(const book of shelfBooks)for(const volume of book.volumes){
   // The wirds of بدريون are in wirds.js.
   ...(volume.sections&&book.id!=='badriyun'?{sections:volume.sections.map(({id,title,number,kind,page,endPage,offset})=>({id,title,...(number?{number}:{}),kind,page,end:endPage,...(offset?{offset}:{})}))}:{})};
 }
-const archive={ayn:'8_20210413_202104',mufradat:'1_20240701_20240701_1853',maqayis:'1_20230321_20230321_1206'};
+const archive={ayn:'8_20210413_202104',mufradat:'1_20240701_20240701_1853',maqayis:'1_20230321_20230321_1206',nihaya:'NihayaFiGharibHadith'};
 for(const {key,id,count,sections} of dictionaryVolumes)data[key]={count,pages:'archive',pdf:'https://archive.org/details/'+archive[id],sections:sections.map(section=>({...section,kind:'harf'}))};
 fs.writeFileSync(path.join(folder,'book-data.js'),GENERATED+'window.maktabatukBookData='+JSON.stringify(data)+';\n');
 

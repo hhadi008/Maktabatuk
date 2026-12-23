@@ -1,5 +1,5 @@
 {
-  "version": "73.1",
+  "version": "73.2",
   "based_on_version": "70.38",
-  "changes": "Dictionaries: المفردات, مقاييس اللغة and العين, with one search by word or root across the three."
+  "changes": "Dictionaries: النهاية في غريب الحديث والأثر added to the section and to the search."
 }

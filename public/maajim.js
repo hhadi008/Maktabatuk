@@ -2,7 +2,7 @@
 // Search in the dictionaries. Address: maajim?q=كتب, and &in=ayn for one dictionary.
 (()=>{
  const {ar,icon,escape,readHref}=window.maktabatukHome,{navigation,books}=window.maktabatukCatalogue;
- const $=id=>document.getElementById(id),BOOKS=['mufradat','maqayis','ayn'],MORE=20,LONG=420;
+ const $=id=>document.getElementById(id),BOOKS=['mufradat','nihaya','maqayis','ayn'],MORE=20,LONG=420;
  const about=new Map(BOOKS.map(id=>[id,books.find(book=>book.cover===id)]));
  const entryOf=(id,volume)=>navigation.find(entry=>entry.key===(id==='mufradat'?id:id+'-'+volume));
  const place=(id,volume,page)=>(id==='mufradat'?'':'ج '+ar(volume)+'، ')+'ص '+ar(page);
@@ -14,7 +14,7 @@
 
  function ask(message){
   if(!worker){
-   worker=new Worker('maajim-worker.js?v=73-1');
+   worker=new Worker('maajim-worker.js?v=73-2');
    worker.onmessage=({data})=>{
     if(data.id!==state.id)return;
     if(data.type==='entries'){state.found=data;if(!data.failed&&!data.entries.length)searchTexts();}
