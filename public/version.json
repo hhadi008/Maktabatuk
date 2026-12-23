@@ -1,5 +1,5 @@
 {
-  "version": "71.1",
+  "version": "72.1",
   "based_on_version": "70.38",
-  "changes": "New Today page as the home, redesigned library with grouped volumes, search and filters, real covers, the page where reading stopped, and a reading log kept on the device."
+  "changes": "New design on every screen: Today, library, book page, one reader for all the books (reading, listening, search, end of a wird), summaries. Same addresses and saved positions as before."
 }

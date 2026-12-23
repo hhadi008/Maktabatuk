@@ -1,4 +1,4 @@
-/* Today page and library. The palette is in the variables below. */
+/* All the pages. The reader, the book page and the text pages add reader.css. The palette is in the variables below. */
 @font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/amiri-700.woff2) format('woff2')}
 :root{--stone:#dedbd7;--dark:#2a2427;--light:#f2eeea;--soft:#c0b6b6;--line:#4a4146;--border:#7d7277;--muted:#5c5457;--title:Amiri,"Noto Naskh Arabic",serif}
 *{box-sizing:border-box}
@@ -89,23 +89,20 @@ button,input{font:inherit;color:inherit}
 .shelf{margin-bottom:40px}
 .shelf h2{margin-bottom:14px;font-size:24px}
 .works{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:34px 26px;padding:0 6px}
-.work{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;border:0;background:transparent;text-align:center;cursor:pointer}
+.work{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;text-align:center;text-decoration:none}
 .work .cover{width:100%;margin-bottom:14px;box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .2s}
 .work:hover .cover{transform:translateY(-4px)}
 .work-title{font:700 19px/1.5 var(--title)}
 .work-note{color:var(--soft);font-size:13px;line-height:1.7}
+.install-area{padding:8px 0 0}
+.install-area .button{background:transparent;cursor:pointer}
+.install-help{margin-top:20px;max-width:640px;color:var(--soft)}
+.install-help h2{color:var(--light);font-size:22px}
+.install-help p{margin:8px 0}
+[hidden]{display:none!important}
 .heard{display:flex;align-items:center;gap:6px}
 .heard .icon{width:15px;height:15px}
 .empty:not(:empty){padding:24px 0;color:var(--soft);text-align:center}
-.sheet{width:min(480px,100%);max-width:none;max-height:92vh;margin:auto auto 0;padding:10px 24px calc(28px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);background:var(--dark);color:var(--light)}
-.sheet::backdrop{background:rgba(12,10,11,.7)}
-.sheet .icon-button{margin-right:-11px}
-.sheet-head{display:flex;flex-direction:column;align-items:center;margin-bottom:22px;text-align:center}
-.sheet-head .cover{width:170px;margin-bottom:20px;box-shadow:0 16px 36px rgba(0,0,0,.5)}
-.sheet-head h2{font-size:30px}
-.sheet-head p+p{color:var(--soft);font-size:14px}
-.volume+.volume{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.volume h3{margin-bottom:8px;font-size:19px}
 @media (prefers-reduced-motion:reduce){.work .cover{transition:none}.work:hover .cover{transform:none}}
 
 @media (min-width:760px){
@@ -123,7 +120,6 @@ button,input{font:inherit;color:inherit}
  .search-field{width:340px}
  .chips{margin:0;padding:0}
  .works{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:40px 38px;padding:0}
- .sheet{margin:auto;border:1px solid var(--line)}
  #today{flex:none}
  .panel{padding:32px clamp(24px,3.5vw,48px)}
  .panel h1{font-size:46px}

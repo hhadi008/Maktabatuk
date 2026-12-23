@@ -1,8 +1,7 @@
 'use strict';
 (()=>{
- const {ar,icon,escape,cover,pageImage,started}=window.maktabatukHome,wirds=window.maktabatukWirds;
+ const {ar,icon,escape,cover,pageImage,started,minutes}=window.maktabatukHome,wirds=window.maktabatukWirds;
  const main=document.getElementById('today'),books=started(),current=books[0];
- const minutes=seconds=>{const n=Math.max(1,Math.round(seconds/60));return ar(n)+(n>=3&&n<=10?' دقائق':' دقيقة');};
  const printed=(book,page)=>ar(book.plan?.printed?book.plan.printed(page):page);
  const row=(id,title,text,href)=>'<a class="book-row" href="'+escape(href)+'">'+cover(id,title)+'<span class="book-row-text"><strong>'+escape(title)+'</strong><span>'+escape(text)+'</span></span></a>';
 
@@ -11,14 +10,14 @@
   const {key,page}=book,image=number=>pageImage(key,number,'الصفحة '+printed(book,number)+' من '+book.title);
   const here=page?image(page):'';
   if(!here)return '<div class="view cover-view">'+cover(book.cover,book.shortTitle)+'</div>';
-  const right=page%2===1,other=image(right?page+1:page-1).replace('class="page"','class="page neighbour"');
+  const right=(book.plan?.printed?.(page)??page)%2===1,other=image(right?page+1:page-1).replace('class="page"','class="page neighbour"');
   return '<a class="view" href="'+escape(book.read)+'"><span class="spread">'+(right?here+other:other+here)+'</span></a>';
  }
  function panel(book){
   const {wird,page}=book,total=wird?wird.end:book.total;
   const done=wird?(page-wird.start+1)/(wird.end-wird.start+1):page&&total?page/total:null;
   // Waraqat, Iksir and Nukhbah name their pages themselves (cover, printed number).
-  const position=wird||total&&!book.named?'ص '+printed(book,page)+(total?' من '+printed(book,total):''):book.label;
+  const position=wird||total&&!book.named?'ص '+printed(book,page)+(total?' من '+(wird?.to?ar(wird.to):printed(book,total)):''):book.label;
   const others=books.slice(1,3);
   return '<div class="panel"><div class="panel-title"><div><p>'+escape(wird?book.title:book.author)+'</p><h1>'+escape(wird?wird.title:book.shortTitle)+'</h1></div>'+(position?'<p>'+escape(position)+'</p>':'')+'</div>'+
    (done===null?'':'<div class="bar" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(done*100))+'%"></i></div>')+

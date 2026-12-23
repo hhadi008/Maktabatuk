@@ -222,25 +222,15 @@
       ['filly', 333, 605, 78, 51]
     ]
   };
-  const image = document.getElementById('page-image');
-  const viewport = document.getElementById('page-image-viewport');
-  const reading = document.getElementById('reading-panel');
-  if (!image || !viewport || !reading) return;
-
-  const layer = document.createElement('div');
-  layer.className = 'glossary-word-layer';
-  layer.setAttribute('aria-label', 'الكلمات المشروحة في الصفحة');
-  viewport.append(layer);
-  const shortcuts = document.createElement('section');
+  const shortcuts = document.getElementById('glossary');
+  if (!shortcuts) return;
   shortcuts.className = 'glossary-shortcuts';
   shortcuts.hidden = true;
-  shortcuts.setAttribute('aria-label', 'شرح كلمات هذه الصفحة');
   const hint = document.createElement('p');
   hint.textContent = 'اضغط على الكلمات المسطّرة في الصفحة لعرض شرحها، أو اختر كلمة هنا:';
   const list = document.createElement('div');
   list.className = 'glossary-shortcut-list';
   shortcuts.append(hint, list);
-  reading.querySelector('.original-panel').append(shortcuts);
 
   const modal = document.createElement('dialog');
   modal.id = 'zad-glossary-dialog';
@@ -264,13 +254,12 @@
     </div>`;
   document.body.append(modal);
   const find = selector => modal.querySelector(selector);
-  let currentPage = null;
   let savedOverflow = '';
   let opener = null;
 
   function openWord(id, button) {
     const word = words[id];
-    if (!word || word.p !== currentPage) return;
+    if (!word) return;
     opener = button;
     find('#glossary-title').textContent = word.t;
     find('.glossary-kind').textContent = word.k;
@@ -332,48 +321,29 @@
     button.addEventListener('click', () => openWord(id, button));
     return button;
   }
-  function positionLayer() {
-    const visible = currentPage !== null && !image.hidden && image.complete && image.naturalWidth > 0;
-    layer.hidden = !visible;
-    if (!visible) return;
-    const picture = image.getBoundingClientRect();
-    const parent = viewport.getBoundingClientRect();
-    layer.style.left = (picture.left - parent.left) + 'px';
-    layer.style.top = (picture.top - parent.top) + 'px';
-    layer.style.width = picture.width + 'px';
-    layer.style.height = picture.height + 'px';
-  }
-  function sync() {
-    const match = location.hash.match(/^#zad-page-(129|130|131)$/);
-    const page = match ? Number(match[1]) : null;
-    if (page !== currentPage) closeModal();
-    currentPage = page;
-    layer.replaceChildren();
+  // The reader announces the pages it shows; the spots are placed inside each page.
+  function sync({ detail }) {
+    closeModal();
     list.replaceChildren();
-    shortcuts.hidden = page === null;
-    if (page !== null) {
-      const seen = new Set();
+    const seen = new Set();
+    for (const element of detail.pages) {
+      const page = Number(element.dataset.page);
+      if (detail.book !== 'zad' || !pages[page]) continue;
       for (const [id, x, y, width, height] of pages[page]) {
         const button = makeButton(id, 'glossary-word-spot');
         button.style.left = (x / 1087 * 100) + '%';
         button.style.top = (y / 1536 * 100) + '%';
         button.style.width = (width / 1087 * 100) + '%';
         button.style.height = (height / 1536 * 100) + '%';
-        layer.append(button);
-        if (!seen.has(id)) {
-          seen.add(id);
-          const shortcut = makeButton(id, 'glossary-word-shortcut');
-          shortcut.textContent = words[id].t;
-          list.append(shortcut);
-        }
+        element.append(button);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const shortcut = makeButton(id, 'glossary-word-shortcut button');
+        shortcut.textContent = words[id].t;
+        list.append(shortcut);
       }
     }
-    positionLayer();
+    shortcuts.hidden = !seen.size;
   }
-  image.addEventListener('load', positionLayer);
-  image.addEventListener('error', () => { layer.hidden = true; });
-  window.addEventListener('hashchange', sync);
-  window.addEventListener('resize', positionLayer);
-  if ('ResizeObserver' in window) new ResizeObserver(positionLayer).observe(image);
-  sync();
+  window.addEventListener('reader:pages', sync);
 })();

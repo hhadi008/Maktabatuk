@@ -1,19 +1,10 @@
 'use strict';
-// The library: works (volumes grouped), search, filters, and a sheet with the actions of one work.
+// The library: works (volumes grouped), search and filters. A work opens its own page.
 (()=>{
  const root=document.getElementById('catalogue');if(!root)return;
- const {categories,academySections,books,navigation}=window.maktabatukCatalogue;
- const {ar,icon,escape,cover}=window.maktabatukHome;
- const sameWork={zad2:'zad','tabaqat-women':'tabaqat'},works=new Map();
- const academyOrder=academySections.flatMap(section=>section.covers);
- for(const book of books){
-  const id=sameWork[book.cover]||book.cover;
-  if(!works.has(id))works.set(id,{id,title:book.coverTitle,author:book.author.split(' · ')[0],category:book.category,volumes:[]});
-  works.get(id).volumes.push(book);
- }
- const index=navigation.find(entry=>entry.key==='hisham-index');
- if(index)works.get('hisham').volumes.push({title:index.title,edition:'الفهارس',read:index.read});
- const list=[...works.values()];
+ const {categories,academySections}=window.maktabatukCatalogue;
+ const {ar,icon,escape,cover,works}=window.maktabatukHome;
+ const academyOrder=academySections.flatMap(section=>section.covers),list=[...works.values()];
  const heard=work=>work.volumes.some(volume=>volume.listen);
  const counted=work=>{const n=work.volumes.filter(volume=>volume.edition!=='الفهارس').length;return n===1?'':n===2?(work.volumes[0].edition?.startsWith('الجزء')?'جزآن':'مجلدان'):ar(n)+' مجلدات';};
  // Search ignores vowel marks, hamza forms and the article.
@@ -22,11 +13,11 @@
  const filters=[['all','الكل'],['sira','السيرة'],['academy','الباجي'],['listen','فيه استماع']];
  let filter='all',query='';
 
- root.innerHTML='<div class="catalogue-tools"><label class="search-field">'+icon('search')+'<input type="search" id="catalogue-search" placeholder="ابحث بالكتاب أو المؤلف" aria-label="البحث بالكتاب أو المؤلف" autocomplete="off"></label><div class="chips" role="group" aria-label="تصفية الكتب">'+filters.map(([id,label])=>'<button type="button" data-filter="'+id+'">'+label+'</button>').join('')+'</div></div><div id="catalogue-shelves"></div><p id="catalogue-empty" class="empty" role="status"></p><dialog id="work-sheet" class="sheet" aria-labelledby="work-title"></dialog>';
- const shelves=document.getElementById('catalogue-shelves'),empty=document.getElementById('catalogue-empty'),sheet=document.getElementById('work-sheet');
+ root.innerHTML='<div class="catalogue-tools"><label class="search-field">'+icon('search')+'<input type="search" id="catalogue-search" placeholder="ابحث بالكتاب أو المؤلف" aria-label="البحث بالكتاب أو المؤلف" autocomplete="off"></label><div class="chips" role="group" aria-label="تصفية الكتب">'+filters.map(([id,label])=>'<button type="button" data-filter="'+id+'">'+label+'</button>').join('')+'</div></div><div id="catalogue-shelves"></div><p id="catalogue-empty" class="empty" role="status"></p>';
+ const shelves=document.getElementById('catalogue-shelves'),empty=document.getElementById('catalogue-empty');
 
  function card(work){
-  return '<button type="button" class="work" data-work="'+work.id+'" aria-haspopup="dialog">'+cover(work.id,work.title)+'<span class="work-title">'+escape(work.title)+'</span><span class="work-note">'+escape(work.author)+'</span>'+(counted(work)?'<span class="work-note">'+counted(work)+'</span>':'')+(heard(work)?'<span class="work-note heard">'+icon('listen')+'مع استماع</span>':'')+'</button>';
+  return '<a class="work" href="book?id='+work.id+'">'+cover(work.id,work.title)+'<span class="work-title">'+escape(work.title)+'</span><span class="work-note">'+escape(work.author)+'</span>'+(counted(work)?'<span class="work-note">'+counted(work)+'</span>':'')+(heard(work)?'<span class="work-note heard">'+icon('listen')+'مع استماع</span>':'')+'</a>';
  }
  function render(){
   const words=plain(query.trim());
@@ -39,19 +30,8 @@
   empty.textContent=shown.length?'':'لا يوجد كتاب بهذا الاسم. جرّب اسم المؤلف.';
   for(const button of root.querySelectorAll('[data-filter]'))button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
  }
- function openSheet(work){
-  const several=work.volumes.length>1,first=work.volumes[0];
-  sheet.innerHTML='<button type="button" class="icon-button" data-close aria-label="إغلاق">'+icon('close')+'</button><div class="sheet-head">'+cover(work.id,work.title)+'<h2 id="work-title">'+escape(several?work.title:first.title)+'</h2><p>'+escape(first.author)+'</p>'+(!several&&first.subtitle?'<p>'+escape(first.subtitle)+'</p>':'')+'</div>'+work.volumes.map(volume=>{
-   const name=several?(volume.edition||volume.title):'';
-   const action=(href,kind,label,style)=>href?'<a class="button '+style+'" href="'+escape(href)+'"'+(name?' aria-label="'+escape(label+'، '+volume.title)+'"':'')+'>'+icon(kind)+label+'</a>':'';
-   return '<div class="volume">'+(name?'<h3>'+escape(name)+'</h3>':'')+'<div class="actions">'+action(volume.read,'read','القراءة','primary')+action(volume.listen,'listen','الاستماع','plain')+action(volume.study,'study','المدارسة','plain')+'</div></div>';
-  }).join('');
-  sheet.showModal();
- }
  root.addEventListener('click',event=>{
   const button=event.target.closest('button');
-  if(event.target===sheet||button?.hasAttribute('data-close')){sheet.close();return;}
-  if(button?.dataset.work)openSheet(works.get(button.dataset.work));
   if(button?.dataset.filter){filter=button.dataset.filter;if(document.body.dataset.page==='library')history.replaceState(null,'',location.pathname+location.search+(filter==='all'?'':'#'+filter));render();}
  });
  document.getElementById('catalogue-search').addEventListener('input',event=>{query=event.target.value;render();});

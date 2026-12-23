@@ -1,5 +1,0 @@
-/* Match the study action used in the Zad listening header. */
-.shelf-study-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border:1px solid #284c40;border-radius:10px;background:#284c40;color:#fffefb;text-decoration:none;font:500 14px/1.8 "Noto Sans Arabic",Tahoma,sans-serif}
-.shelf-study-link:hover{background:#203e35}.shelf-study-link:focus-visible{outline:2px solid #284c40;outline-offset:3px}
-.chapter-audio-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}.chapter-audio-heading #chapter-audio-title{margin:0;font:700 26px/1.6 "Noto Naskh Arabic",serif}
-@media(max-width:520px){.chapter-audio-heading{gap:12px}.shelf-study-link{font-size:12px;padding:9px 12px}}

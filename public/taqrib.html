@@ -1,33 +1,39 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#f7f5ef">
- <title>تقريب مدارج السالكين | مكتبتك</title>
- <link rel="manifest" href="manifest.webmanifest">
- <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32-v70-15.png">
- <link rel="stylesheet" href="style.css?v=ordered-64">
- <link rel="stylesheet" href="library.css?v=70-11">
- <link rel="stylesheet" href="fonts.css?v=70-39">
- <link rel="stylesheet" href="library-editorial.css?v=70-41">
- <script defer src="taqrib-media.js?v=70-20"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقريب مدارج السالكين | مكتبتك</title>
+<meta name="description" content="مكتبتك مكتبة رقمية تضم كتبًا ومتونًا في مجالات متنوعة، للقراءة والاستماع والمدارسة، مع حفظ موضع القراءة والاستماع وتيسير المراجعة.">
+<meta name="theme-color" content="#2a2427">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مكتبتك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32-v70-15.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180-v70-15.png">
+<link rel="stylesheet" href="fonts.css?v=70-39">
+<link rel="stylesheet" href="home.css?v=72-1">
+<link rel="stylesheet" href="reader.css?v=72-1">
+<script defer src="book-catalogue.js?v=70-45"></script>
+<script defer src="zad-recordings.js?v=first-69-1"></script>
+<script defer src="badriyun-audio-data.js?v=70-48"></script>
+<script defer src="zad2-audio-data.js?v=70-41"></script>
+<script defer src="reading-log.js?v=72-1"></script>
+<script defer src="page-images.js?v=72-1"></script>
+<script defer src="wirds.js?v=72-1"></script>
+<script defer src="home.js?v=72-1"></script>
+<script defer src="taqrib-media.js?v=70-20"></script>
 </head>
-<body class="library-view taqrib-view" data-page="catalogue">
- <a class="skip" href="#main">انتقل إلى المحتوى</a>
- <header class="library-header">
-  <a href="library#academy" class="library-brand"><span class="library-logo" aria-hidden="true">م</span>مكتبتك</a>
-  <span>مكتبة للقراءة والاستماع</span>
- </header>
- <main id="main" class="library-main">
+<body data-page="text">
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
+<header class="site-header"><a class="brand" href="today">مكتبتك</a>
+<nav class="main-nav" aria-label="التنقل الرئيسي"><a href="today"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7"/></svg><span>اليوم</span></a><a href="library" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM9 4h4v16H9z"/><path d="m14 5 4-1 3 15-4 1z"/></svg><span>المكتبة</span></a><a href="./#listen" data-listen-link><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 13H3v6h4v-6H4Z"/><path d="M20 13h1v6h-4v-6h3Z"/></svg><span>الاستماع</span></a></nav></header>
+<main id="main" class="text-page" tabindex="-1">
+  <a class="icon-button" href="book?id=taqrib" aria-label="رجوع إلى الكتاب"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
   <h1>تقريب مدارج السالكين</h1>
   <p class="library-intro">من كتاب ابن قيّم الجوزية · إعداد مجموعة من الباحثين</p>
-  <nav class="library-categories" aria-label="أقسام الكتاب">
-   <a href="#read">القراءة</a>
-   <a href="#listen">الاستماع</a>
-  </nav>
   <section id="read" class="madarij-section" aria-labelledby="taqrib-read-title">
-   <div class="library-section-heading"><h2 id="taqrib-read-title">القراءة</h2></div>
+   <div class="section-heading"><h2 id="taqrib-read-title">القراءة</h2></div>
    <p>دار ابن الجوزي، الطبعة الأولى، ١٤٣٩ هـ.</p>
    <ul class="madarij-links">
     <li><a href="https://archive.org/download/a1552n/a1552n.pdf">فتح الكتاب كاملاً (PDF)</a></li>
@@ -38,7 +44,7 @@
    </details>
   </section>
   <section id="listen" class="madarij-section" aria-labelledby="taqrib-listen-title">
-   <div class="library-section-heading"><h2 id="taqrib-listen-title">الاستماع</h2></div>
+   <div class="section-heading"><h2 id="taqrib-listen-title">الاستماع</h2></div>
    <p>٣٠ حلقة من قناة «الذين يعلمون»، من المقدّمة إلى منزلتي المراد والإحسان.</p>
    <label class="madarij-wird-label" for="taqrib-episode">اختر حلقة</label>
    <select id="taqrib-episode">
@@ -79,6 +85,5 @@
    </ul>
   </section>
  </main>
- <footer class="library-footer">مكتبتك</footer>
 </body>
 </html>

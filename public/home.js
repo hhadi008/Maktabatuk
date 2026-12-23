@@ -1,5 +1,5 @@
 'use strict';
-// Shared by the Today page and the library: icons, covers, page images, reading positions, listening link.
+// Shared by all the pages: icons, covers, page images, works, reading positions, listening link.
 (()=>{
  const ar=n=>Number(n).toLocaleString('ar-u-nu-arab',{useGrouping:false});
  const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -9,7 +9,17 @@
   study:'<path d="M15 4H5v17h14v-8"/><path d="M8 9h4M8 13h2M8 17h7"/><path d="m12 13 7-9 3 3-8 8-3 1 1-3Z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
   out:'<path d="M10 5H5v14h14v-5"/><path d="M14 4h6v6"/><path d="m20 4-9 9"/>',
+  // Right to left: back and the previous page are on the right.
+  back:'<path d="m9 5 7 7-7 7"/>',
   next:'<path d="m15 5-7 7 7 7"/>',
+  moon:'<path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>',
+  more:'<path class="dots" d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  list:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  play:'<path class="solid" d="M7 4.5v15l12-7.5Z"/>',
+  pause:'<path class="solid" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>',
+  forward:'<path d="M18 6v12L9 12zM6 6v12"/>',
+  rewind:'<path d="M6 6v12l9-6zM18 6v12"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>'
  };
  const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+paths[name]+'</svg>';
@@ -41,7 +51,8 @@
   for(const entry of navigation){
    const url=new URL(entry.read,location.origin),id=url.searchParams.get('book');if(!id)continue;
    const volume=url.searchParams.get('volume'),position=saved('modarassat-sira.shelf.'+id+'.reading'+(volume?'.volume.'+volume:''));
-   if(position)add(entry.key,position.page);
+   // Before its third layout, سيرة ابن هشام numbered its pages differently.
+   if(position&&(id!=='hisham'||position.layoutVersion===3))add(entry.key,position.page);
   }
   return found;
  }
@@ -52,6 +63,17 @@
   // Without its layout number, the reader takes a page of سيرة ابن هشام for one of the old numbering.
   return address+(entry.cover==='hisham'?'&layout=3':'')+'#page-'+page;
  }
+ // Works: the volumes of one book are grouped.
+ const sameWork={zad2:'zad','tabaqat-women':'tabaqat'},works=new Map();
+ for(const book of books){
+  const id=sameWork[book.cover]||book.cover;
+  if(!works.has(id))works.set(id,{id,title:book.coverTitle,author:book.author.split(' · ')[0],category:book.category,volumes:[]});
+  works.get(id).volumes.push({...book,key:navigation.find(entry=>entry.read===book.read).key});
+ }
+ const index=navigation.find(entry=>entry.key==='hisham-index');
+ if(index)works.get('hisham').volumes.push({title:index.title,edition:'الفهارس',read:index.read,key:index.key});
+ const workOf=cover=>sameWork[cover]||cover;
+
  // Every started book, the most recent first.
  function started(){
   const log=window.maktabatukReadingLog.all(),positions={...earlier()};
@@ -69,7 +91,8 @@
     read:readHref(entry,page),listen:plan?(wird.track?plan.listen+wird.track:null):book.listen||null,study:plan?.study?'https://mudarasat-kutub.vercel.app/#/'+plan.study+'/summaries/section-'+String(wird.number).padStart(2,'0'):null,when:Math.max(position.at||0,position.listenAt||0)};
   }).sort((a,b)=>b.when-a.when||Number(!!b.plan)-Number(!!a.plan));
  }
- window.maktabatukHome={ar,icon,escape,cover,pageImage,started};
+ const minutes=seconds=>{const n=Math.max(1,Math.round(seconds/60));return ar(n)+(n>=3&&n<=10?' دقائق':' دقيقة');};
+ window.maktabatukHome={ar,icon,escape,cover,pageImage,started,saved,readHref,works,workOf,minutes};
 
  const listen=started().find(book=>book.listen);
  if(listen)for(const link of document.querySelectorAll('[data-listen-link]'))link.href=listen.listen;
